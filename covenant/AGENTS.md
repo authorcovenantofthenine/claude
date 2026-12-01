@@ -1,4 +1,4 @@
-# Entry point for Hermes, OpenClaw, ChatGPT Desktop and other harnesses
+# The Covenant: entry point for Hermes, OpenClaw, ChatGPT Desktop and other harnesses
 
 Read `personal-os/agents.md` first. It is the shared rulebook for every agent in the system.
 

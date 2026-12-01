@@ -1,4 +1,4 @@
-# Entry point for Claude Code
+# The Covenant: entry point for Claude Code
 
 Read `personal-os/agents.md` before doing anything else in this folder. It is the shared rulebook for every agent in the system. Read `personal-os/design.md` before you build or change any interface.
 

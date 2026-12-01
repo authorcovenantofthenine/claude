@@ -4,11 +4,11 @@
 | Option | Cost | Always on? | Webhooks | Choose if |
 |---|---|---|---|---|
 | n8n Cloud | Monthly plan | Yes | Yes | You want zero server admin |
-| Docker on the **Ugreen NAS** | Free | **Yes** (the NAS is always on) | LAN only, unless you add a reverse proxy | **Recommended for this setup.** Same box as the vault, so n8n can read and write `enterprise-os/` directly. |
+| Docker on the **Ugreen NAS** | Free | **Yes** (the NAS is always on) | LAN only, unless you add a reverse proxy | **Recommended for this setup.** Same box as the vault, so n8n can read and write `covenant/` directly. |
 | Docker Desktop on a laptop | Free | No, it stops when the laptop sleeps | No | Testing only |
 | VPS (e.g. Hostinger template) | Low fixed monthly | Yes | Yes | You need public webhooks (SMS, forms from your phone) |
 
-NAS Docker essentials: map port `5678`, and mount `enterprise-os/` into the container (e.g. `/data/enterprise-os`) so Read/Write File nodes can reach the vault. Pin the image version, and back up the n8n data volume.
+NAS Docker essentials: map port `5678`, and mount `covenant/` into the container (e.g. `/data/covenant`) so Read/Write File nodes can reach the vault. Pin the image version, and back up the n8n data volume.
 
 ## Google Workspace OAuth (Drive, Docs, Sheets, Gmail…)
 1. console.cloud.google.com → **New project** `n8n-automations`.

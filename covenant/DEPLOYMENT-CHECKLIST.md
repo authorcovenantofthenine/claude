@@ -3,7 +3,7 @@
 Complete every item before any routine gets live data or permission to write in the background.
 
 ## Hardware and folder setup
-- [ ] **Always on:** the Ugreen NAS has a fixed local IP, power-loss auto-restart is on, sleep is off for the share, and a backup job (RAID and/or offsite) covers `enterprise-os/`.
+- [ ] **Always on:** the Ugreen NAS has a fixed local IP, power-loss auto-restart is on, sleep is off for the share, and a backup job (RAID and/or offsite) covers `covenant/`.
 - [ ] **Same path everywhere:** the share is mounted at the same path on every machine.
 - [ ] **Directory pointing:** Claude Code, Hermes, OpenClaw and ChatGPT Desktop each open this exact root folder. Test this by asking each one to read `personal-os/agents.md` and quote rule 3.4.
 
@@ -21,7 +21,7 @@ Complete every item before any routine gets live data or permission to write in 
 - [ ] SMS intake: a text from your number lands in `personal-os/inbox/`, and a text from another number is ignored.
 
 ## Fiction pipeline (fiction-os)
-- [ ] n8n runs (NAS Docker or VPS) with `enterprise-os/` mounted. Google and OpenRouter credentials are set up per `pipelines/n8n-setup.md`, and the OpenRouter key has a **spending limit**.
+- [ ] n8n runs (NAS Docker or VPS) with `covenant/` mounted. Google and OpenRouter credentials are set up per `pipelines/n8n-setup.md`, and the OpenRouter key has a **spending limit**.
 - [ ] Model tiers are filled in at `fiction-os/README.md`.
 - [ ] `aisms.py` self-test reports all 11 check types.
 - [ ] Story-hack and dossier pipelines pass their test cases on a short public-domain story **before** any real book.

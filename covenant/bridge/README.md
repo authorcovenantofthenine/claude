@@ -1,4 +1,4 @@
-# The Bridge
+# The Bridge (The Covenant)
 
 A one-screen command dashboard. Open `index.html` directly in a browser. It needs no server, no install and no internet.
 
