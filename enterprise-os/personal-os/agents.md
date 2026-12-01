@@ -12,9 +12,10 @@ Every harness reads this file: Claude Code, Hermes, OpenClaw and ChatGPT Desktop
 | Agent / harness | Role | Writes to | Read-only |
 |---|---|---|---|
 | Claude Code | Builds software: tools, dashboards, scripts, MVPs | `bridge/`, `pipelines/`, any `*/tools/` folder | everything else |
-| Hermes (NAS, always on) | Scheduled routines, SMS intake, briefings, end-of-day log | `personal-os/journal/`, `personal-os/inbox/`, `bridge/data.js` | everything else |
+| Hermes (NAS, always on) | Scheduled routines, SMS intake, briefings, end-of-day log | `personal-os/journal/`, `personal-os/inbox/`, `bridge/data.js`, `fiction-os/genre-guides/*/peer-reading.md` | everything else |
 | OpenClaw | Autonomous background jobs, such as research and review passes | the folder named in the job, under `research/` or `reviews/` | everything else |
 | ChatGPT Desktop | Voice interface, orchestration, browser tasks, image generation | `personal-os/inbox/`, `youtube-os/thumbnails/` | everything else |
+| n8n (NAS Docker) | Multi-step fiction pipelines (`pipelines/fiction-*.md`) | `fiction-os/story-hacks/`, `fiction-os/genre-guides/`, `fiction-os/series/`, and `drafts/`, `briefs/`, `outline/`, `reviews/` inside `fiction-os/books/` | everything else |
 
 An agent that needs to change a file outside its "Writes to" list drops a request in `personal-os/inbox/` instead.
 
@@ -42,7 +43,7 @@ An agent that needs to change a file outside its "Writes to" list drops a reques
 |---|---|
 | `personal-os/` | Operator's command deck: journal, active projects, inbox, these instruction files |
 | `team-os/` | Team tasks (`tasks/`), shared files, contributor coordination |
-| `fiction-os/` | Manuscripts, character and world bibles, editorial reviews, revision tracking |
+| `fiction-os/` | 8-stage fiction pipeline: genre guides, dossiers, series bibles, outlines, drafts → operator-edited `manuscript/`. See `fiction-os/README.md`. |
 | `school-os/` | Community metrics, discussion trends, flagged member questions (`flagged/`) |
 | `youtube-os/` | Topic research, hooks, thumbnail concepts, publishing schedule, for each channel |
 | `bridge/` | Master dashboard. Its only data source is `bridge/data.js`. |
@@ -53,4 +54,5 @@ An agent that needs to change a file outside its "Writes to" list drops a reques
 - **No outward action without the operator's approval.** Publishing, sending email, posting to the community, spending money and messaging anyone other than the operator all wait for an explicit "yes". Draft the message and put it in `personal-os/inbox/`.
 - **Placeholder data first.** New widgets and routines run on fake data until the operator signs off (see `DEPLOYMENT-CHECKLIST.md`).
 - **Flag, don't guess.** If you are unsure, write a `type: request` note to `personal-os/inbox/` and stop.
+- **`manuscript/` is operator-only.** AI prose goes to `drafts/`, and AI edits go to `reviews/` as suggestions. Only the operator moves a chapter into `manuscript/`.
 - **Internal tools only.** Anything that will be sold or shown to clients needs a human code and security audit first (blueprint §6.1).

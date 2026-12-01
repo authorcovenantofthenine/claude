@@ -20,6 +20,13 @@ Complete every item before any routine gets live data or permission to write in 
 - [ ] Analog journal: every test case in `pipelines/analog-journal.md` passes.
 - [ ] SMS intake: a text from your number lands in `personal-os/inbox/`, and a text from another number is ignored.
 
+## Fiction pipeline (fiction-os)
+- [ ] n8n runs (NAS Docker or VPS) with `enterprise-os/` mounted. Google and OpenRouter credentials are set up per `pipelines/n8n-setup.md`, and the OpenRouter key has a **spending limit**.
+- [ ] Model tiers are filled in at `fiction-os/README.md`.
+- [ ] `aisms.py` self-test reports all 11 check types.
+- [ ] Story-hack and dossier pipelines pass their test cases on a short public-domain story **before** any real book.
+- [ ] Prose pipeline refuses to run when the previous chapter isn't in `manuscript/`.
+
 ## Human review
 - [ ] Open the vault in Obsidian. Agent-written notes render cleanly, with front matter hidden in reading view, working checkboxes and working links.
 - [ ] Only now: set `placeholder: false` in `bridge/data.js` and turn on background write access.

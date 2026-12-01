@@ -7,7 +7,7 @@ enterprise-os/
 ├── CLAUDE.md / AGENTS.md   ← entry points: each harness reads one and is sent to personal-os/agents.md
 ├── personal-os/            ← Captain's Quarters: claw.md, agents.md, design.md, journal, projects
 ├── team-os/                ← The Crew: tasks, shared files, contributor coordination
-├── fiction-os/             ← manuscripts, character and world bibles, editorial reviews
+├── fiction-os/             ← 8-stage fiction pipeline: genre guides → dossier → bible → outline → prose → edit → launch
 ├── school-os/              ← community metrics, flagged member questions
 ├── youtube-os/             ← topic research, hooks, thumbnails, publishing schedule
 ├── bridge/                 ← master dashboard (open bridge/index.html)

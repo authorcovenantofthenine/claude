@@ -1,0 +1,37 @@
+# Names that AI models reach for too often. One per line, matched as whole words, case-sensitive.
+# Add to this list whenever you notice a new one.
+Evelyn
+Vance
+Silas
+Thorne
+Kaelen
+Kael
+Elara
+Lyra
+Seraphina
+Aria
+Zara
+Eldric
+Marcus
+Elias
+Jaxon
+Ryker
+Liora
+Aurelia
+Cassian
+Orion
+Sterling
+Blackwood
+Hawthorne
+Ashford
+Nightshade
+Chen
+Reyes
+Voss
+Sarah Chen
+Elena
+Mira
+Kira
+Rowan
+Finn
+Zephyr

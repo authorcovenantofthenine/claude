@@ -1,0 +1,78 @@
+# One entry per line. Lines starting with # are comments.
+# Matching is case-insensitive and whole-word. Multi-word phrases are allowed.
+# Section headers ([vocab], [metaphor], [importance], [vague]) set the check ID used in reports.
+
+[vocab]
+delve
+delved
+delving
+leverage
+holistic
+testament
+beacon
+tapestry
+landscape
+multifaceted
+intricate
+intricacies
+nuanced
+realm
+embark
+embarked
+unwavering
+palpable
+symphony
+kaleidoscope
+labyrinthine
+ministrations
+boundless
+indelible
+camaraderie
+resonate
+resonated
+bustling
+meticulous
+meticulously
+underscore
+underscored
+paradigm
+synergy
+navigate the complexities
+in the grand scheme
+a dance of
+couldn't help but
+let out a breath she didn't know she was holding
+let out a breath he didn't know he was holding
+a mix of
+sent shivers down
+
+[metaphor]
+tapestry of
+landscape of
+symphony of
+dance of
+sea of emotions
+inner landscape
+fabric of
+mosaic of
+crucible of
+tides of
+
+[importance]
+key moment
+significant
+crucial
+vital
+pivotal
+profound
+monumental
+game-changer
+game changer
+
+[vague]
+vaguely
+somehow
+some kind of
+a sort of
+in a way
+seemed to
