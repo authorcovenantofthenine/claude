@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Book of Shadows</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#0d0a14; --panel:#17121f; --panel-2:#211a2c; --ink:#efe6d8; --muted:#9a8fae;
+    --gold:#e8b04b; --amethyst:#a98be0; --moon:#8fb3e0; --rose:#d9687a; --emerald:#5fc49a;
+    --line:rgba(232,176,75,.28);
+    --display: "Cinzel", "Trajan Pro", Georgia, serif;
+    --body: "Cormorant Garamond", "Garamond", Georgia, serif;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html { background:var(--bg); }
+  body {
+    min-height:100vh; padding:14px 18px 10px; color:var(--ink); font:500 17px/1.3 var(--body);
+    background:
+      radial-gradient(1px 1px at 12% 18%, rgba(255,255,255,.55) 50%, transparent 51%),
+      radial-gradient(1px 1px at 78% 9%,  rgba(255,255,255,.45) 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 44% 6%, rgba(232,176,75,.6) 50%, transparent 51%),
+      radial-gradient(1px 1px at 91% 37%, rgba(255,255,255,.35) 50%, transparent 51%),
+      radial-gradient(1px 1px at 6% 64%,  rgba(255,255,255,.3) 50%, transparent 51%),
+      radial-gradient(1px 1px at 63% 88%, rgba(255,255,255,.3) 50%, transparent 51%),
+      radial-gradient(ellipse 90% 55% at 50% -10%, #2c1a3d 0%, rgba(13,10,20,0) 70%),
+      var(--bg);
+  }
+  .num { font-variant-numeric: tabular-nums lining-nums; }
+
+  /* Header */
+  .head { display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:18px; }
+  .sigil { width:92px; height:40px; filter:drop-shadow(0 0 8px rgba(232,176,75,.45)); }
+  .name { font:600 13px var(--display); letter-spacing:.32em; color:var(--gold); }
+  .name span { color:var(--muted); letter-spacing:.2em; }
+  .greet { font:600 clamp(22px,2.6vw,32px)/1.15 var(--display); letter-spacing:.04em; }
+  .right { text-align:right; }
+  .clock { font:600 clamp(24px,2.8vw,34px)/1 var(--display); color:var(--gold); text-shadow:0 0 14px rgba(232,176,75,.35); }
+  .date { color:var(--muted); font:600 12px var(--display); letter-spacing:.16em; margin-top:4px; }
+  .status { display:inline-flex; align-items:center; gap:8px; margin-top:6px; font:600 11px var(--display); letter-spacing:.16em; }
+  .dot { width:9px; height:9px; border-radius:50%; background:var(--emerald); box-shadow:0 0 10px var(--emerald); }
+  .status.degraded .dot { background:var(--gold); box-shadow:0 0 10px var(--gold); }
+  .status.offline  .dot { background:var(--rose); box-shadow:0 0 10px var(--rose); }
+
+  .rule { display:flex; align-items:center; gap:12px; margin:4px 0 8px; color:var(--gold); }
+  .rule::before, .rule::after { content:""; flex:1; height:1px; background:linear-gradient(90deg, transparent, var(--line), transparent); }
+  .rule b { font:700 12px var(--display); letter-spacing:.3em; opacity:.85; }
+
+  .banner { display:none; margin-bottom:12px; padding:5px 14px; border:1px dashed rgba(169,139,224,.6); color:var(--amethyst);
+    border-radius:10px; font:600 11px var(--display); letter-spacing:.18em; text-align:center; background:rgba(169,139,224,.06); }
+  .banner.on { display:block; }
+
+  /* Grid and arched panels */
+  .grid { display:grid; grid-template-columns:repeat(12,1fr); gap:16px; }
+  .mod { position:relative; background:linear-gradient(180deg, #1c1526 0%, var(--panel) 40%);
+    border:1px solid var(--line); border-radius:56px 56px 10px 10px;
+    box-shadow: inset 0 0 0 4px var(--panel), inset 0 0 0 5px rgba(232,176,75,.14), 0 0 36px rgba(232,176,75,.05);
+    padding:14px 20px 12px; display:flex; flex-direction:column; gap:8px; min-width:0; }
+  .mod.stale { opacity:.55; }
+  .mod h2 { font:700 13px var(--display); letter-spacing:.24em; text-transform:uppercase; color:var(--c,var(--gold));
+    text-align:center; display:flex; align-items:center; justify-content:center; gap:10px; }
+  .mod h2::before, .mod h2::after { content:"✦"; font-size:9px; opacity:.7; }
+  .mod .meta { text-align:center; color:var(--muted); font:600 10px var(--display); letter-spacing:.18em; margin-top:-6px; text-transform:uppercase; }
+  .s4{grid-column:span 4} .s5{grid-column:span 5} .s7{grid-column:span 7}
+
+  /* Three intentions */
+  .prio { list-style:none; display:grid; gap:10px; }
+  .prio li { display:grid; grid-template-columns:52px 1fr auto; align-items:center; gap:14px;
+    background:var(--panel-2); border:1px solid rgba(232,176,75,.12); border-radius:12px; padding:8px 14px; }
+  .prio .rn { font:700 24px/1 var(--display); color:var(--gold); text-align:center; text-shadow:0 0 12px rgba(232,176,75,.35); }
+  .prio .t { font:600 20px/1.2 var(--body); }
+  .prio .p { color:var(--muted); font:600 10px var(--display); letter-spacing:.16em; text-transform:uppercase; margin-top:3px; }
+  .prio li.done .t { text-decoration:line-through; color:var(--muted); }
+  .prio li.done .rn { color:var(--emerald); text-shadow:none; }
+  .tag { font:700 10px var(--display); letter-spacing:.16em; text-transform:uppercase; padding:5px 10px; border-radius:20px;
+    background:rgba(232,176,75,.12); color:var(--gold); }
+  .done .tag { background:rgba(95,196,154,.12); color:var(--emerald); }
+
+  /* The hours */
+  .tl { list-style:none; display:grid; gap:4px; }
+  .tl li { display:grid; grid-template-columns:104px 1fr; gap:12px; padding:3px 10px; border-radius:8px; align-items:center; }
+  .tl .tm { font:600 14px var(--display); color:var(--amethyst); }
+  .tl li.past { opacity:.4; }
+  .tl li.now { background:rgba(169,139,224,.12); outline:1px solid rgba(169,139,224,.6); }
+  .sub { color:var(--muted); font:600 10px var(--display); letter-spacing:.2em; text-transform:uppercase; text-align:center; }
+  .q { list-style:none; display:grid; gap:2px; border-top:1px solid var(--line); padding-top:8px; }
+  .q li { display:flex; justify-content:space-between; gap:12px; padding:2px 4px; }
+  .q li::before { content:"☾"; color:var(--amethyst); margin-right:-4px; }
+  .q li span:first-of-type { flex:1; }
+  .q li span:last-child { color:var(--muted); white-space:nowrap; }
+
+  /* Metrics */
+  .big { font:600 30px/1 var(--display); text-align:center; }
+  .delta { font:600 12px var(--display); letter-spacing:.06em; text-align:center; margin-top:6px; }
+  .up, .rows li span.num.up { color:var(--emerald); } .down, .rows li span.num.down { color:var(--rose); }
+  .kv { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
+  .kv div { background:var(--panel-2); border-radius:10px; padding:4px 12px; text-align:center; }
+  .kv b { display:block; font:600 18px var(--display); }
+  .kv span { color:var(--muted); font-size:15px; }
+  svg.spark { width:100%; height:26px; display:block; }
+  .rows { list-style:none; display:grid; gap:2px; }
+  .rows li { display:flex; justify-content:space-between; gap:8px; }
+  .rows li span:last-child { color:var(--muted); }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; }
+  .chips span { background:var(--panel-2); border:1px solid rgba(143,179,224,.25); border-radius:20px; padding:1px 10px; font-size:15px; }
+  .flag { display:flex; align-items:center; justify-content:center; gap:10px; background:rgba(217,104,122,.12); color:var(--rose);
+    border-radius:10px; padding:5px 12px; font:700 11px var(--display); letter-spacing:.12em; text-transform:uppercase; }
+  .flag.clear { background:rgba(95,196,154,.12); color:var(--emerald); }
+
+  footer { margin-top:10px; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+  .quote { font:italic 500 18px/1.3 var(--body); color:var(--amethyst); }
+  .updated { color:var(--muted); font:600 10px var(--display); letter-spacing:.16em; text-transform:uppercase; }
+
+  @media (max-width:1200px) { .s4,.s5,.s7 { grid-column:span 6; } }
+  @media (max-width:900px) {
+    .grid > * { grid-column:1 / -1 !important; }
+    .head { grid-template-columns:auto 1fr; }
+    .right { grid-column:1 / -1; text-align:left; }
+    .mod { border-radius:40px 40px 10px 10px; }
+  }
+</style>
+</head>
+<body>
+  <header class="head">
+    <svg class="sigil" viewBox="0 0 120 48" role="img" aria-label="Triple moon sigil">
+      <defs>
+        <mask id="wax"><rect width="120" height="48" fill="#fff"/><circle cx="16" cy="24" r="16" fill="#000"/></mask>
+        <mask id="wane"><rect width="120" height="48" fill="#fff"/><circle cx="104" cy="24" r="16" fill="#000"/></mask>
+      </defs>
+      <circle cx="26" cy="24" r="17" fill="#e8b04b" mask="url(#wax)"/>
+      <circle cx="60" cy="24" r="19" fill="rgba(232,176,75,.18)" stroke="#e8b04b" stroke-width="2.5"/>
+      <circle cx="60" cy="24" r="6" fill="#e8b04b"/>
+      <circle cx="94" cy="24" r="17" fill="#e8b04b" mask="url(#wane)"/>
+    </svg>
+    <div>
+      <div class="name">THE COVENANT <span>· BOOK OF SHADOWS</span></div>
+      <div class="greet" id="greet">Blessed morning</div>
+    </div>
+    <div class="right">
+      <div class="clock num" id="clock">--:--</div>
+      <div class="date" id="date"></div>
+      <div class="status" id="status"><span class="dot"></span><span id="statusText">Wards holding</span></div>
+    </div>
+  </header>
+
+  <div class="rule"><b>✦ ☾ ✦</b></div>
+  <div class="banner" id="banner">A glamour is cast: placeholder data. Live feeds not yet bound. See CONSECRATION-CHECKLIST.md</div>
+
+  <main class="grid">
+    <section class="mod s7" style="--c:var(--gold)" data-mod>
+      <h2>Three Intentions</h2>
+      <div class="meta" id="prioCount"></div>
+      <ol class="prio" id="prio"></ol>
+    </section>
+
+    <section class="mod s5" style="--c:var(--amethyst)" data-mod>
+      <h2>The Hours</h2>
+      <div class="meta">Google Calendar</div>
+      <ul class="tl" id="tl"></ul>
+      <div class="sub">Small charms for open hours</div>
+      <ul class="q" id="queue"></ul>
+    </section>
+
+    <section class="mod s4" style="--c:var(--moon)" data-mod>
+      <h2>The Library</h2>
+      <div class="meta" id="kdpPeriod"></div>
+      <div><div class="big num" id="kdpRoy"></div><div class="delta" id="kdpDelta"></div></div>
+      <svg class="spark" id="kdpSpark" viewBox="0 0 100 40" preserveAspectRatio="none"></svg>
+      <div class="kv"><div><b class="num" id="kdpUnits"></b><span>Units sold</span></div>
+        <div><b class="num" id="kdpPages"></b><span>KENP pages read</span></div></div>
+      <ul class="rows" id="kdpTop"></ul>
+    </section>
+
+    <section class="mod s4" style="--c:var(--moon)" data-mod>
+      <h2>Crystal Ball</h2>
+      <div class="meta" id="ytPeriod"></div>
+      <div><div class="big num" id="ytViews"></div><div class="delta" id="ytDelta"></div></div>
+      <svg class="spark" id="ytSpark" viewBox="0 0 100 40" preserveAspectRatio="none"></svg>
+      <ul class="rows" id="ytCh"></ul>
+    </section>
+
+    <section class="mod s4" style="--c:var(--moon)" data-mod>
+      <h2>The Circle</h2>
+      <div class="meta">Community</div>
+      <div><div class="big num" id="cmMembers"></div><div class="delta" id="cmDelta"></div></div>
+      <div class="kv"><div><b class="num" id="cmActive"></b><span>Active this week</span></div>
+        <div><b class="num" id="cmFlagN"></b><span>Flagged questions</span></div></div>
+      <div class="chips" id="cmTopics"></div>
+      <div class="flag" id="cmFlag"></div>
+    </section>
+  </main>
+
+  <footer><p class="quote" id="quote"></p><span class="updated" id="updated"></span></footer>
+
+<script src="data.js"></script>
+<script>
+(function () {
+  const D = window.BOOK_DATA;
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const fmt = n => n.toLocaleString();
+  const money = n => n.toLocaleString(undefined, { style:'currency', currency:'USD' });
+  const pct = (a, b) => b ? ((a - b) / b) * 100 : 0;
+  const ROMAN = ['I', 'II', 'III'];
+  const delta = (el, v, suffix) => {
+    el.className = 'delta ' + (v >= 0 ? 'up' : 'down');
+    el.textContent = (v >= 0 ? '▲ ' : '▼ ') + Math.abs(v).toFixed(1) + '% ' + (suffix || 'vs prior period');
+  };
+  const spark = (svg, data, color) => {
+    if (!data || data.length < 2) return;
+    const min = Math.min(...data), max = Math.max(...data), r = max - min || 1;
+    const pts = data.map((v, i) => [ (i / (data.length - 1)) * 100, 36 - ((v - min) / r) * 32 ]);
+    const line = pts.map(p => p.join(',')).join(' ');
+    svg.innerHTML = `<polygon points="0,40 ${line} 100,40" fill="${color}" opacity=".12"/>` +
+      `<polyline points="${line}" fill="none" stroke="${color}" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
+  };
+
+  if (!D) { document.body.insertAdjacentHTML('afterbegin', '<div class="banner on">book-of-shadows/data.js failed to load</div>'); return; }
+
+  // Header
+  const toMin = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+  function tick() {
+    const now = new Date(), h = now.getHours();
+    const part = h < 12 ? 'Blessed morning' : h < 17 ? 'Blessed afternoon' : 'Blessed evening';
+    $('greet').textContent = `${part}, ${D.operator || 'High Priestess'}`;
+    $('clock').textContent = now.toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' });
+    $('date').textContent = now.toLocaleDateString([], { weekday:'long', month:'long', day:'numeric', year:'numeric' }).toUpperCase();
+    const nowMin = h * 60 + now.getMinutes();
+    document.querySelectorAll('#tl li').forEach(li => {
+      const s = +li.dataset.s, e = +li.dataset.e;
+      li.className = nowMin >= e ? 'past' : (nowMin >= s ? 'now' : '');
+    });
+  }
+  const st = (D.system && D.system.status) || 'nominal';
+  const WARDS = { nominal:'Wards holding', degraded:'Wards weakened', offline:'Wards broken' };
+  $('status').classList.add(st);
+  $('statusText').textContent = (WARDS[st] || st) + (D.system && D.system.note ? ' · ' + D.system.note : '');
+  $('banner').classList.toggle('on', !!D.placeholder);
+
+  // Staleness: dim modules if data older than 24h
+  const age = (Date.now() - new Date(D.updated).getTime()) / 36e5;
+  const stale = !D.placeholder && age > 24;
+  if (stale) document.querySelectorAll('[data-mod]').forEach(m => m.classList.add('stale'));
+  $('updated').textContent = 'Last written ' + new Date(D.updated).toLocaleString() + (stale ? ' · Spell fading' : '');
+
+  // Three intentions
+  const pr = (D.priorities || []).slice(0, 3);
+  $('prio').innerHTML = pr.map((p, i) => `<li class="${p.done ? 'done' : ''}"><span class="rn">${ROMAN[i]}</span><div><div class="t">${esc(p.title)}</div>
+    <div class="p">${esc(p.project || '')}</div></div><span class="tag">${p.done ? 'Done' : 'Open'}</span></li>`).join('');
+  $('prioCount').textContent = `${pr.filter(p => p.done).length} of ${pr.length} complete`;
+
+  // The hours + small charms
+  $('tl').innerHTML = (D.calendar || []).map(e =>
+    `<li data-s="${toMin(e.time)}" data-e="${toMin(e.end || e.time)}"><span class="tm num">${esc(e.time)}–${esc(e.end || '')}</span><span>${esc(e.title)}</span></li>`).join('');
+  $('queue').innerHTML = (D.queue || []).map(q => `<li><span>${esc(q.title)}</span><span class="num">${q.mins} min</span></li>`).join('');
+
+  // The library (KDP)
+  const k = D.kdp || {};
+  $('kdpPeriod').textContent = 'Amazon KDP · ' + (k.period || '');
+  $('kdpRoy').textContent = money(k.royalties || 0);
+  delta($('kdpDelta'), pct(k.royalties, k.royaltiesPrev), 'royalties vs prior');
+  $('kdpUnits').textContent = fmt(k.unitsSold || 0);
+  $('kdpPages').textContent = fmt(k.kenpPages || 0);
+  $('kdpTop').innerHTML = (k.top || []).map(b => `<li><span>${esc(b.title)}</span><span class="num">${fmt(b.units)} units</span></li>`).join('');
+  spark($('kdpSpark'), k.trend, '#8fb3e0');
+
+  // Crystal ball (YouTube)
+  const y = D.youtube || {}, ch = y.channels || [];
+  const views = ch.reduce((a, c) => a + c.views, 0), prev = ch.reduce((a, c) => a + c.viewsPrev, 0);
+  $('ytPeriod').textContent = 'YouTube · ' + (y.period || '');
+  $('ytViews').textContent = fmt(views) + ' views';
+  delta($('ytDelta'), pct(views, prev), 'all channels');
+  $('ytCh').innerHTML = ch.map(c => {
+    const d = pct(c.views, c.viewsPrev);
+    return `<li><span>${esc(c.name)} · ${fmt(c.subs)} subs (+${fmt(c.subsDelta)})</span>
+      <span class="num ${d >= 0 ? 'up' : 'down'}">${d >= 0 ? '▲' : '▼'} ${Math.abs(d).toFixed(0)}%</span></li>`;
+  }).join('');
+  spark($('ytSpark'), y.trend, '#8fb3e0');
+
+  // The circle (community)
+  const c = D.community || {};
+  $('cmMembers').textContent = fmt(c.members || 0) + ' members';
+  $('cmDelta').className = 'delta up';
+  $('cmDelta').textContent = `▲ ${fmt(c.membersDelta || 0)} this week`;
+  $('cmActive').textContent = fmt(c.activeThisWeek || 0);
+  $('cmFlagN').textContent = fmt(c.flaggedOpen || 0);
+  $('cmTopics').innerHTML = (c.hotTopics || []).map(t => `<span>${esc(t)}</span>`).join('');
+  const f = $('cmFlag');
+  if (c.flaggedOpen) f.textContent = `✦ ${c.flaggedOpen} question${c.flaggedOpen > 1 ? 's' : ''} await you: circle/flagged`;
+  else { f.classList.add('clear'); f.textContent = '✦ No flagged questions'; }
+
+  // Quote: rotates daily
+  const qs = D.quotes || [];
+  if (qs.length) $('quote').textContent = '“' + qs[Math.floor(Date.now() / 864e5) % qs.length] + '”';
+
+  tick(); setInterval(tick, 30000);
+})();
+</script>
+</body>
+</html>
