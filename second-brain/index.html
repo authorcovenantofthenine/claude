@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Second Brain OS</title>
+<meta name="claude:search" content="A personal AI operating system drawn as a living anatomical brain: each lobe holds a kind of note, glowing neurons are thoughts and synapses fire between related ideas. Capture thoughts, search by spreading activation, and run a sleep cycle to file the inbox. A second view is a lamp-lit meeting room where robot agents sit around a round table, talk through a topic and save the minutes back to memory.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE  cinematic and alive: a mind at work late at night, calm, precise
+   IDEA   a specimen brain under glass that actually fires, plus a real meeting room down the hall
+   PICTURE the brain fills the first screen; the room is one lamp-lit illustrated scene
+   COLOUR tissue pink leads, synapse teal supports, lobe colours are the only other hues
+   TYPE   Sora for names and titles, Inter for working text; LAYOUT picture first, tools in one side column */
+:root{color-scheme:light dark;
+ --bg:light-dark(#f3eee8,#120f14);--panel:light-dark(#ffffff,#1c1720);--line:light-dark(#e3dad1,#2e2633);
+ --ink:light-dark(#1f1720,#f2ecf1);--mute:light-dark(#6d6168,#a99ca6);--pink:#e9708c;--teal:light-dark(#0f8f87,#3fd2c7);
+ --fig:light-dark(#ebe3db,#0b090d);--btn:light-dark(#1f1720,#f2ecf1);--btnink:light-dark(#fff,#120f14)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Sora,Inter,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+button,input,textarea,select{font:inherit;color:inherit}
+button{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:600}
+button.primary{background:var(--btn);color:var(--btnink);border-color:transparent}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+input,textarea,select{width:100%;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg)}
+textarea{resize:vertical;min-height:84px}
+label{font-size:13px;color:var(--mute);font-weight:500}
+header{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;padding:14px max(3vw,16px);border-bottom:1px solid var(--line)}
+.brand{display:flex;gap:10px;align-items:center;margin-right:auto}
+.brand h1{font-size:22px}.brand small{display:block;color:var(--mute);font-size:13px}
+nav{display:flex;gap:6px;background:var(--panel);padding:4px;border-radius:14px;border:1px solid var(--line)}
+nav a{padding:10px 16px;border-radius:10px;text-decoration:none;color:var(--mute);font-weight:600;min-height:44px;display:flex;align-items:center}
+nav a[aria-current=page]{background:var(--btn);color:var(--btnink)}
+.badges{display:flex;gap:8px;flex-wrap:wrap}
+.badge{font-size:13px;padding:5px 10px;border-radius:999px;border:1px solid var(--line);color:var(--mute);white-space:nowrap}
+.badge.live{color:var(--teal);border-color:currentColor}
+.view{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:0;min-height:calc(100vh - 75px)}
+.view[hidden]{display:none}
+.stage{position:relative;background:var(--fig);overflow:hidden}
+.side{border-left:1px solid var(--line);padding:18px;display:flex;flex-direction:column;gap:18px;overflow:auto;max-height:calc(100vh - 75px)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:10px}
+.card h2{font-size:17px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1 1 auto}
+.row>button{flex:0 0 auto}
+.hint{font-size:13px;color:var(--mute);margin:0}
+#brainCv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.stats{position:absolute;left:18px;top:14px;font:600 14px Sora,sans-serif;color:var(--mute)}
+.legend{display:grid;gap:6px}
+.lg{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 8px;border-radius:10px;cursor:pointer;border:1px solid transparent;background:none;text-align:left;min-height:44px;font-weight:400}
+.lg:hover,.lg.on{border-color:var(--line);background:var(--bg)}
+.lg i{width:12px;height:12px;border-radius:50%;box-shadow:0 0 0 2px rgba(0,0,0,.15)}
+.lg b{font-weight:600}.lg span{color:var(--mute);font-size:13px;display:block}
+.lg em{font-style:normal;font-variant-numeric:tabular-nums;color:var(--mute)}
+.results{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.results button{width:100%;text-align:left;font-weight:500;display:flex;gap:8px;align-items:center}
+.results i{width:10px;height:10px;border-radius:50%;flex:none}
+.answer{white-space:pre-wrap;font-size:15px;background:var(--bg);border-radius:12px;padding:12px;margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:34px;padding:0 10px;font-size:13px;font-weight:500;border-radius:999px}
+/* room */
+.roomwrap{position:relative;width:100%;aspect-ratio:1200/760;max-height:calc(100vh - 75px);margin:auto}
+#room{position:absolute;inset:0;width:100%;height:100%;display:block}
+.bubble{position:absolute;max-width:min(42%,360px);background:#fffaf2;color:#231a14;border-radius:16px;padding:10px 14px;font-size:15px;line-height:1.4;box-shadow:0 10px 30px rgba(0,0,0,.35);transform:translate(-50%,-100%);pointer-events:none;transition:opacity .25s}
+.bubble b{display:block;font:600 13px Sora,sans-serif;margin-bottom:2px}
+.bubble::after{content:"";position:absolute;left:50%;bottom:-8px;border:8px solid transparent;border-bottom:0;border-top-color:#fffaf2;transform:translateX(-50%)}
+.bubble.off{opacity:0}
+.agent .eyes{transform-box:fill-box;transform-origin:center;animation:blink 5s infinite}
+.agent .mouth{transform-box:fill-box;transform-origin:center}
+.agent.speaking .mouth{animation:talk .22s infinite alternate}
+.agent.speaking .head{animation:bob 1.2s ease-in-out infinite}
+.agent .aura{opacity:0;transition:opacity .4s}.agent.speaking .aura{opacity:.55}
+.agent .dots{opacity:0}.agent.thinking .dots{opacity:1}
+.agent.thinking .dots circle{animation:dot 1s infinite}.agent .dots circle:nth-child(2){animation-delay:.15s}.agent .dots circle:nth-child(3){animation-delay:.3s}
+.agent.away{opacity:.0}
+#holo{transition:filter .4s}#holo.recall{filter:brightness(1.6) drop-shadow(0 0 10px #5ce1e6)}
+#holoBrain{animation:float 4s ease-in-out infinite}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+@keyframes talk{from{transform:scaleY(1)}to{transform:scaleY(3.2)}}
+@keyframes bob{50%{transform:translateY(-2px)}}
+@keyframes dot{50%{opacity:.2}}
+@keyframes float{50%{transform:translateY(-6px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.log{list-style:none;margin:0;padding:0;display:grid;gap:10px;max-height:360px;overflow:auto}
+.log li{display:grid;grid-template-columns:12px minmax(0,1fr);gap:10px;font-size:15px}
+.log li i{width:12px;height:12px;border-radius:50%;margin-top:6px}
+.log b{font-family:Sora,sans-serif;font-weight:600}.log small{color:var(--mute);margin-left:6px}
+.log li>div>div{white-space:pre-line}
+.log .sys{color:var(--mute);font-size:13px}
+.log .rec{font-size:13px;color:var(--teal)}
+.empty{color:var(--mute);font-size:14px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--btn);color:var(--btnink);padding:10px 16px;border-radius:14px;display:flex;gap:12px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.3);z-index:20;max-width:calc(100vw - 32px)}
+.toast button{min-height:36px;background:transparent;color:inherit;border-color:currentColor}
+.toast[hidden]{display:none}
+.modal{position:fixed;inset:0;background:rgba(10,6,12,.6);display:grid;place-items:center;z-index:30;padding:16px}
+.modal[hidden]{display:none}
+.modal .card{width:min(720px,100%);max-height:90vh;overflow:auto}
+.ag-ed{display:grid;grid-template-columns:44px minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:center;border-top:1px solid var(--line);padding-top:10px}
+.ag-ed textarea{grid-column:2/4;min-height:52px}
+.ag-ed input[type=color]{padding:2px;height:44px}
+.ag-ed .sw{display:flex;gap:6px;align-items:center;font-size:13px}
+.ag-ed .sw input{width:20px;height:20px}
+details summary{cursor:pointer;font-weight:600;min-height:32px}
+@media(max-width:900px){.view{grid-template-columns:minmax(0,1fr)}.side{border-left:0;border-top:1px solid var(--line);max-height:none}.stage.brain{aspect-ratio:1000/800;max-height:70vh}}
+.stage.roomst{display:grid;place-items:center}
+@media(max-width:600px){.brand small{display:none}.bubble{font-size:13px;max-width:60%}.ag-ed{grid-template-columns:44px minmax(0,1fr) auto}.ag-ed textarea{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand">
+  <svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 6c-6 0-12 4-13 10-4 2-4 8 0 10 1 5 6 8 11 7l2-1 2 1c5 1 10-2 11-7 4-2 4-8 0-10-1-6-7-10-13-10z" fill="#e9708c"/><path d="M20 7v26M12 14c3 1 4 4 3 7M28 14c-3 1-4 4-3 7M10 24c3 0 5 2 5 5M30 24c-3 0-5 2-5 5" stroke="#7d2a40" stroke-width="1.6" fill="none" stroke-linecap="round"/><circle cx="15" cy="20" r="2" fill="#5ce1e6"/><circle cx="26" cy="17" r="2" fill="#5ce1e6"/></svg>
+  <div><h1>Second Brain OS</h1><small>Your thoughts, filed by a brain that fires</small></div>
+ </div>
+ <nav aria-label="Views"><a href="#brain" id="navBrain">Brain</a><a href="#room" id="navRoom">Agent room</a></nav>
+ <div class="badges"><span class="badge" id="modeBadge">Offline simulation</span><span class="badge" id="saveBadge">Saved in this browser</span></div>
+</header>
+
+<main>
+<section class="view" id="viewBrain" aria-label="Brain">
+ <div class="stage brain"><canvas id="brainCv" aria-label="Brain map: neurons are notes, grouped by lobe. Click a neuron to open it."></canvas><div class="stats" id="stats"></div></div>
+ <aside class="side">
+  <div class="card">
+   <h2>Capture a thought</h2>
+   <textarea id="capText" placeholder="Anything on your mind: an idea, a plan, something to remember…"></textarea>
+   <div class="row"><select id="capLobe" aria-label="Where to file it"><option value="auto">Auto-file</option></select><button class="primary" id="capBtn">Capture</button></div>
+   <p class="hint">Ctrl + Enter to capture. New signals enter at the brainstem and travel to their lobe.</p>
+  </div>
+  <div class="card">
+   <h2>Think</h2>
+   <div class="row"><input id="q" type="search" placeholder="Search your brain…" aria-label="Search"><button id="askBtn" hidden>Ask</button></div>
+   <ul class="results" id="results"></ul>
+   <p class="answer" id="answer" hidden></p>
+  </div>
+  <div class="card" id="selCard" hidden>
+   <h2>Neuron</h2>
+   <input id="selTitle" aria-label="Title">
+   <textarea id="selBody" aria-label="Note"></textarea>
+   <select id="selLobe" aria-label="Lobe"></select>
+   <p class="hint" id="selMeta"></p>
+   <div class="chips" id="selLinks"></div>
+   <div class="row"><button id="selClose">Close</button><button id="selDel">Delete</button></div>
+  </div>
+  <div class="card">
+   <h2>Regions</h2>
+   <div class="legend" id="legend"></div>
+   <button id="sleepBtn">Run a sleep cycle</button>
+   <p class="hint">Sleep consolidates memory: everything in the Inbox is filed into a lobe and connections are rebuilt.</p>
+  </div>
+  <details class="card"><summary>Back up or restore</summary>
+   <div class="row"><button id="copyBtn">Copy brain as JSON</button></div>
+   <textarea id="impText" placeholder="Paste a brain JSON backup here"></textarea>
+   <button id="impBtn">Restore from pasted JSON</button>
+  </details>
+ </aside>
+</section>
+
+<section class="view" id="viewRoom" aria-label="Agent room" hidden>
+ <div class="stage roomst"><div class="roomwrap">
+  <svg id="room" viewBox="0 0 1200 760" role="img" aria-label="A lamp-lit meeting room with agents seated around a round wooden table">
+   <defs>
+    <linearGradient id="gWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d3138"/><stop offset="1" stop-color="#5b4a4c"/></linearGradient>
+    <linearGradient id="gSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2a2127"/><stop offset="1" stop-color="#43363b"/></linearGradient>
+    <linearGradient id="gSideR" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#2a2127"/><stop offset="1" stop-color="#43363b"/></linearGradient>
+    <linearGradient id="gFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5e3a22"/><stop offset="1" stop-color="#8a5532"/></linearGradient>
+    <linearGradient id="gCeil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c161a"/><stop offset="1" stop-color="#2b2226"/></linearGradient>
+    <linearGradient id="gSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#101a33"/><stop offset="1" stop-color="#34466e"/></linearGradient>
+    <radialGradient id="gTable" cx=".45" cy=".35" r=".8"><stop offset="0" stop-color="#b07444"/><stop offset=".7" stop-color="#7d4a29"/><stop offset="1" stop-color="#5a321b"/></radialGradient>
+    <radialGradient id="gRug" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#7a2f3b"/><stop offset=".8" stop-color="#5c2230"/><stop offset="1" stop-color="#43182a"/></radialGradient>
+    <linearGradient id="gCone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd99a" stop-opacity=".38"/><stop offset="1" stop-color="#ffd99a" stop-opacity="0"/></linearGradient>
+    <radialGradient id="gPool" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffcf87" stop-opacity=".35"/><stop offset="1" stop-color="#ffcf87" stop-opacity="0"/></radialGradient>
+    <radialGradient id="gVig" cx=".5" cy=".55" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></radialGradient>
+    <linearGradient id="gBeam" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#5ce1e6" stop-opacity=".45"/><stop offset="1" stop-color="#5ce1e6" stop-opacity="0"/></linearGradient>
+    <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter>
+   </defs>
+   <polygon points="0,0 1200,0 980,90 220,90" fill="url(#gCeil)"/>
+   <rect x="220" y="90" width="760" height="340" fill="url(#gWall)"/>
+   <rect x="220" y="350" width="760" height="80" fill="#3b2619"/><rect x="220" y="346" width="760" height="6" fill="#6b4529"/>
+   <polygon points="0,0 220,90 220,430 0,760" fill="url(#gSide)"/>
+   <polygon points="1200,0 980,90 980,430 1200,760" fill="url(#gSideR)"/>
+   <polygon points="220,430 980,430 1200,760 0,760" fill="url(#gFloor)"/>
+   <g id="planks" stroke="#3e2414" stroke-width="1.4" opacity=".55"></g>
+   <g id="win">
+    <rect x="292" y="128" width="236" height="196" rx="4" fill="#2a1c14"/>
+    <rect x="302" y="138" width="216" height="176" fill="url(#gSky)"/>
+    <g id="stars" fill="#fff"></g>
+    <circle cx="470" cy="180" r="18" fill="#f6efd9"/><circle cx="477" cy="175" r="16" fill="#1a2747" opacity=".85"/>
+    <path d="M302 290 L340 262 L362 276 L398 248 L432 270 L470 255 L518 284 L518 314 L302 314Z" fill="#0b1224"/>
+    <g fill="#ffcf6b" opacity=".8"><rect x="348" y="285" width="4" height="5"/><rect x="410" y="276" width="4" height="5"/><rect x="420" y="290" width="4" height="5"/><rect x="480" y="288" width="4" height="5"/></g>
+    <rect x="407" y="138" width="6" height="176" fill="#2a1c14"/><rect x="302" y="223" width="216" height="6" fill="#2a1c14"/>
+    <rect x="284" y="322" width="252" height="10" rx="3" fill="#6b4529"/>
+    <path d="M270 120 C290 180 280 260 296 340 L262 340 C252 250 262 180 256 120Z" fill="#1d5c5f"/>
+    <path d="M550 120 C530 180 540 260 524 340 L558 340 C568 250 558 180 564 120Z" fill="#1d5c5f"/>
+    <rect x="248" y="114" width="324" height="8" rx="4" fill="#1a1210"/>
+   </g>
+   <g id="board">
+    <rect x="642" y="124" width="290" height="184" rx="6" fill="#1a1210"/>
+    <rect x="652" y="134" width="270" height="164" rx="3" fill="#f3efe6"/>
+    <text x="668" y="162" font-family="Sora,sans-serif" font-weight="700" font-size="17" fill="#7d2a40">Agenda</text>
+    <text id="agenda" x="668" y="190" font-family="Inter,sans-serif" font-size="16" fill="#2a2024"></text>
+    <text id="roundTxt" x="668" y="286" font-family="Inter,sans-serif" font-size="13" fill="#6d6168"></text>
+    <rect x="700" y="306" width="174" height="6" rx="3" fill="#2a1c14"/>
+   </g>
+   <g id="shelf"></g>
+   <g id="clock" transform="translate(1088 210)">
+    <ellipse rx="34" ry="44" fill="#2a1c14"/><ellipse rx="28" ry="37" fill="#efe6d6"/>
+    <line id="hh" x1="0" y1="0" x2="0" y2="-18" stroke="#2a1c14" stroke-width="4" stroke-linecap="round"/>
+    <line id="mh" x1="0" y1="0" x2="0" y2="-28" stroke="#2a1c14" stroke-width="2.5" stroke-linecap="round"/>
+    <circle r="3" fill="#7d2a40"/>
+   </g>
+   <g id="art"><polygon points="1010,300 1070,318 1070,420 1010,410" fill="#1a1210"/><polygon points="1016,310 1064,324 1064,412 1016,404" fill="#e9708c"/><path d="M1024 360 q16 -30 34 -4 M1030 380 q14 -14 28 6" stroke="#7d2a40" stroke-width="3" fill="none"/></g>
+   <ellipse cx="600" cy="610" rx="490" ry="135" fill="url(#gRug)"/>
+   <ellipse cx="600" cy="610" rx="458" ry="118" fill="none" stroke="#d9a35c" stroke-width="3" opacity=".5"/>
+   <g id="lamp"><line x1="600" y1="20" x2="600" y2="150" stroke="#111" stroke-width="3"/>
+    <polygon points="300,560 900,560 660,200 540,200" fill="url(#gCone)"/>
+    <path d="M556 150 L644 150 L668 200 L532 200Z" fill="#1f3d3f"/><path d="M556 150 L644 150 L648 158 L552 158Z" fill="#2c5658"/>
+    <ellipse cx="600" cy="202" rx="40" ry="8" fill="#ffe3ad"/></g>
+   <g id="agBack"></g>
+   <ellipse cx="600" cy="710" rx="340" ry="44" fill="#000" opacity=".35"/>
+   <path d="M578 548 L622 548 L630 690 L570 690Z" fill="#4a2a17"/>
+   <ellipse cx="600" cy="694" rx="96" ry="22" fill="#3a2212"/>
+   <ellipse cx="600" cy="540" rx="302" ry="97" fill="#4a2a17"/>
+   <ellipse cx="600" cy="522" rx="302" ry="97" fill="url(#gTable)"/>
+   <ellipse cx="600" cy="522" rx="272" ry="84" fill="none" stroke="#e0a56a" stroke-width="1.5" opacity=".35"/>
+   <path d="M400 500 q200 -46 400 0 M430 548 q170 32 340 0" stroke="#4a2a17" stroke-width="1.2" fill="none" opacity=".35"/>
+   <ellipse cx="600" cy="522" rx="290" ry="92" fill="url(#gPool)"/>
+   <g id="holo" transform="translate(600 540) scale(.72) translate(-600 -515)">
+    <polygon points="574,508 626,508 668,388 532,388" fill="url(#gBeam)"/>
+    <g id="holoBrain"><path d="M600 405c-20 0-36 10-40 26-10 4-10 20 0 24 6 10 20 14 32 10l8-2 8 2c12 4 26 0 32-10 10-4 10-20 0-24-4-16-20-26-40-26z" fill="#e9708c" opacity=".85"/>
+     <path d="M600 406v54M582 418c6 2 8 8 6 14M618 418c-6 2-8 8-6 14M572 440c6 0 10 4 10 10M628 440c-6 0-10 4-10 10" stroke="#7d2a40" stroke-width="2" fill="none"/>
+     <g id="holoSparks" fill="#5ce1e6"><circle cx="588" cy="426" r="2.5"/><circle cx="612" cy="420" r="2.5"/><circle cx="600" cy="446" r="2.5"/></g></g>
+    <ellipse cx="600" cy="510" rx="36" ry="10" fill="#1b1b22"/><ellipse cx="600" cy="507" rx="30" ry="7" fill="#5ce1e6" opacity=".6"/>
+   </g>
+   <g id="agFront"></g>
+   <g id="plant"><path d="M1080 690 L1150 690 L1140 755 L1090 755Z" fill="#8a4a2a"/>
+    <g fill="#2f6b4a"><ellipse cx="1100" cy="600" rx="16" ry="58" transform="rotate(-25 1100 650)"/><ellipse cx="1130" cy="590" rx="16" ry="64" transform="rotate(20 1130 650)"/><ellipse cx="1115" cy="580" rx="14" ry="70"/><ellipse cx="1080" cy="630" rx="12" ry="44" transform="rotate(-50 1090 670)"/></g>
+    <g fill="#3f8a5f"><ellipse cx="1118" cy="590" rx="6" ry="56"/></g></g>
+   <rect width="1200" height="760" fill="url(#gVig)" pointer-events="none"/>
+  </svg>
+  <div class="bubble off" id="bubble"><b id="bubName"></b><span id="bubText"></span></div>
+ </div></div>
+ <aside class="side">
+  <div class="card">
+   <h2>Call a meeting</h2>
+   <label for="topic">What should the team discuss?</label>
+   <textarea id="topic" placeholder="e.g. How should I organise my week around my book launch?"></textarea>
+   <div class="row"><select id="rounds" aria-label="Rounds"><option value="1">1 round</option><option value="2" selected>2 rounds</option><option value="3">3 rounds</option></select><button class="primary" id="convene">Convene</button><button id="stop" hidden>Stop</button></div>
+   <p class="hint" id="roomHint">You sit in the front seat. Each agent recalls notes from your brain before speaking.</p>
+  </div>
+  <div class="card">
+   <div class="row"><h2>Transcript</h2><button id="teamBtn">Edit team</button></div>
+   <ol class="log" id="log"></ol>
+   <div class="row"><input id="say" placeholder="Speak to the room…" aria-label="Speak to the room"><button id="sayBtn">Send</button></div>
+   <div class="row"><button id="minutesBtn">Save minutes to brain</button><button id="clearBtn">Clear</button></div>
+  </div>
+ </aside>
+</section>
+</main>
+
+<div class="modal" id="teamModal" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="teamH">
+ <div class="row"><h2 id="teamH">Your agent team</h2><button id="addAg">Add agent</button></div>
+ <p class="hint">Up to six seats. Name, role and personality shape how each agent thinks and speaks.</p>
+ <div id="teamList"></div>
+ <div class="row"><button id="teamCancel">Cancel</button><button class="primary" id="teamSave">Save team</button></div>
+</div></div>
+<div class="toast" id="toast" hidden><span id="toastTxt"></span><button id="toastBtn" hidden>Undo</button></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const LOBES=[
+ {id:'projects',name:'Projects',part:'Frontal lobe',fn:'Plans, goals and decisions',color:'#ff9f1c',c:[290,250]},
+ {id:'areas',name:'Areas',part:'Parietal lobe',fn:'Ongoing areas of life',color:'#2ec4b6',c:[630,180]},
+ {id:'memory',name:'Memory',part:'Temporal lobe',fn:'Notes, facts, meeting minutes',color:'#5aa9ff',c:[500,455]},
+ {id:'ideas',name:'Ideas',part:'Occipital lobe',fn:'Inspiration and what-ifs',color:'#ffd60a',c:[830,310]},
+ {id:'routines',name:'Routines',part:'Cerebellum',fn:'Habits and automations',color:'#b07cff',c:[778,540]},
+ {id:'inbox',name:'Inbox',part:'Brainstem',fn:'Raw captures waiting to be filed',color:'#ffffff',c:[628,640]}];
+const LB=Object.fromEntries(LOBES.map(l=>[l.id,l]));
+const KEY='second-brain-os-v1';
+const uid=()=>Math.random().toString(36).slice(2,10);
+const now=()=>Date.now();
+
+/* ---------- state ---------- */
+const DEFAULT_AGENTS=[
+ {id:'atlas',name:'Atlas',role:'Strategist',style:'Calm and big-picture. Asks what outcome matters and what to stop doing.',color:'#2ec4b6',shape:'round',seated:true},
+ {id:'forge',name:'Forge',role:'Builder',style:'Practical and fast. Turns talk into concrete steps, tools and checklists.',color:'#ff8a3d',shape:'square',seated:true},
+ {id:'mnemo',name:'Mnemo',role:'Archivist',style:'Careful memory keeper. Cites notes, links ideas, records decisions; chairs the minutes.',color:'#e9708c',shape:'dome',seated:true},
+ {id:'muse',name:'Muse',role:'Creative',style:'Playful and visual. Reframes problems and proposes bold ideas.',color:'#ffd60a',shape:'hex',seated:true},
+ {id:'sentinel',name:'Sentinel',role:'Critic',style:'Honest and protective. Names risks, gaps and what could go wrong.',color:'#6c8cff',shape:'visor',seated:true}];
+function seed(){const t=now(),d=864e5;const N=(title,body,lobe,ago)=>({id:uid(),title,body,lobe,created:t-ago*d});return[
+ N('Welcome to your Second Brain','Every thought you capture becomes a neuron. Related neurons connect automatically and fire together when you search.','memory',9),
+ N('How the lobes work','Frontal holds projects and decisions, parietal holds areas of life, temporal holds memory, occipital holds ideas, the cerebellum runs routines and the brainstem is the inbox.','memory',9),
+ N('Launch plan for the Second Brain','Goal: capture every idea in one place this month. Next step: move existing notes in and run a weekly review.','projects',6),
+ N('Weekly review every Sunday','Every Sunday evening: run a sleep cycle, clear the inbox, review projects and pick three priorities for the week.','routines',6),
+ N('Morning capture habit','Each morning capture three thoughts before opening email.','routines',5),
+ N('Health and energy','Area of life: sleep, movement and meals. Review energy levels during the weekly review.','areas',8),
+ N('Business and brand','Area of life: products, audience and income. Link projects here so nothing drifts.','areas',8),
+ N('What if agents held a daily stand-up?','Idea: the agent team meets each morning, recalls yesterday’s notes and proposes three priorities.','ideas',3),
+ N('Visual mood board for the brand','Idea: collect colours, covers and photos that feel right for the brand in one place.','ideas',2),
+ N('Decision: keep one source of truth','Decided to keep notes in one system and link out to files instead of copying them.','memory',4),
+ N('Read later: building a second brain','Lesson learned: capture fast, organise by actionability, distil to the essentials, express by making things.','memory',7),
+ N('Call the printer about proofs','Raw capture waiting to be filed.','inbox',1),
+ N('Maybe a podcast about the creative process?','Raw capture waiting to be filed.','inbox',0)];}
+let S={v:1,updated:0,neurons:[],agents:DEFAULT_AGENTS,meeting:{topic:'',lines:[]},sampleNote:true};
+try{const raw=localStorage.getItem(KEY);if(raw){const o=JSON.parse(raw);if(o&&Array.isArray(o.neurons))S=Object.assign(S,o)}}catch(e){}
+if(!S.neurons.length&&!S.updated)S.neurons=seed();
+
+/* ---------- storage: Claude account db when available, browser otherwise ---------- */
+let dbRef=null,saveT=0;
+function save(){S.updated=now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+ clearTimeout(saveT);if(dbRef)saveT=setTimeout(()=>{dbRef.set(JSON.parse(JSON.stringify(S))).catch(()=>{$('#saveBadge').textContent='Cloud save failed · kept in browser'})},1200)}
+async function connectDb(){try{if(!window.claude||!window.claude.use)return;const db=await claude.use('db');const user=await claude.use('user');if(!db||!user)return;
+ const id=await user.id();const ref=db.collection('data/users/'+id).doc('brain');let got=null;
+ await Promise.race([(async()=>{const r=await ref.get();got=r&&typeof r.data==='function'?r.data():(r&&r.data!==undefined&&!r.neurons?r.data:r)})(),new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),10000))]);
+ dbRef=ref;$('#saveBadge').textContent='Saved to your Claude account';
+ if(got&&Array.isArray(got.neurons)&&(got.updated||0)>=(S.updated||0)){S=Object.assign(S,got);rebuild();renderAll()}else save()}catch(e){}}
+
+/* ---------- Claude (sample) ---------- */
+let sample=null;
+async function connectSample(){try{if(!window.claude||!window.claude.use)return;sample=await claude.use('sample');setMode()}catch(e){sample=null}}
+function setMode(){const b=$('#modeBadge');if(sample){b.textContent='Live · agents think with Claude';b.classList.add('live');$('#askBtn').hidden=false}else{b.textContent='Offline simulation';b.classList.remove('live');$('#askBtn').hidden=true}}
+async function ask(prompt,opts={}){if(!sample)throw{code:'offline'};try{const r=await sample(prompt,Object.assign({modelTier:'quick',cache:false},opts));return r.text}catch(e){if(e&&e.code==='not_granted'){sample=null;setMode()}throw e}}
+
+/* ---------- text + links ---------- */
+const STOP=new Set('the and for with that this from your you are was were have has had not but all any can our out who what when where which will would into about there their them they then than just also each more most some such only over very been being its it’s it\'s get got how why one two three a an to of in on is it be as at by or if so do we me my i'.split(' '));
+const toks=s=>[...new Set(String(s).toLowerCase().match(/[a-z0-9’']{3,}/g)||[])].filter(w=>!STOP.has(w)).map(w=>w.replace(/(ing|ed|es|s)$/,'')).filter(w=>w.length>2);
+let links=[],adj=new Map(),TK=new Map();
+function rebuild(){TK=new Map(S.neurons.map(n=>[n.id,new Set(toks(n.title+' '+n.body))]));links=[];adj=new Map(S.neurons.map(n=>[n.id,[]]));
+ for(let i=0;i<S.neurons.length;i++)for(let j=i+1;j<S.neurons.length;j++){const a=S.neurons[i],b=S.neurons[j],A=TK.get(a.id),B=TK.get(b.id);if(!A.size||!B.size)continue;
+  let k=0;for(const w of A)if(B.has(w))k++;const w=k/Math.sqrt(A.size*B.size);if(k>=2&&w>=.12||w>=.3){links.push({a,b,w});adj.get(a.id).push(b);adj.get(b.id).push(a)}}}
+function recall(q,k=5){const Q=toks(q);if(!Q.length)return[];return S.neurons.map(n=>{const T=TK.get(n.id)||new Set();let s=0;for(const w of Q){if(T.has(w))s+=1;else if([...T].some(t=>t.startsWith(w)||w.startsWith(t)))s+=.4}
+ if(n.title.toLowerCase().includes(q.toLowerCase().trim()))s+=2;return{n,s}}).filter(x=>x.s>0).sort((a,b)=>b.s-a.s).slice(0,k).map(x=>x.n)}
+function classify(t){t=t.toLowerCase();
+ if(/\b(every|daily|weekly|monthly|habit|routine|automat|each (morning|night|week|day))/.test(t))return'routines';
+ if(/\b(idea|what if|maybe|imagine|could we|concept|inspiration|brainstorm|mood board)/.test(t))return'ideas';
+ if(/\b(project|launch|build|plan|goal|deadline|ship|finish|deliver|milestone|due)/.test(t))return'projects';
+ if(/\b(remember|learned|lesson|note|fact|quote|read|book|decided|decision|minutes)/.test(t))return'memory';
+ if(/\b(health|family|money|finance|school|class|business|home|career|faith|fitness|relationship|brand)/.test(t))return'areas';
+ return'inbox'}
+
+/* ---------- brain geometry ---------- */
+function smooth(pts){const p=new Path2D(),n=pts.length;p.moveTo(pts[0][0],pts[0][1]);for(let i=0;i<n;i++){const a=pts[(i-1+n)%n],b=pts[i],c=pts[(i+1)%n],d=pts[(i+2)%n];
+ p.bezierCurveTo(b[0]+(c[0]-a[0])/6,b[1]+(c[1]-a[1])/6,c[0]-(d[0]-b[0])/6,c[1]-(d[1]-b[1])/6,c[0],c[1])}p.closePath();return p}
+const poly=pts=>{const p=new Path2D();pts.forEach((q,i)=>i?p.lineTo(q[0],q[1]):p.moveTo(q[0],q[1]));p.closePath();return p};
+const CER=smooth([[128,360],[150,240],[250,128],[400,78],[560,72],[705,108],[825,190],[885,300],[890,385],[858,445],[790,470],[700,470],[640,500],[520,540],[400,540],[318,508],[298,470],[288,442],[228,452],[160,430]]);
+const CBL=smooth([[660,500],[725,474],[830,470],[892,502],[892,560],[825,602],[720,602],[668,562]]);
+const STEM=smooth([[592,508],[664,508],[672,560],[658,700],[610,700],[600,560]]);
+const LP={projects:poly([[0,0],[511,0],[430,400],[300,450],[0,450]]),areas:poly([[511,0],[760,0],[760,350],[600,340],[430,400]]),
+ memory:poly([[0,450],[300,450],[430,400],[600,340],[760,350],[760,720],[0,720]]),ideas:poly([[760,0],[1000,0],[1000,720],[760,720]])};
+const pc=document.createElement('canvas').getContext('2d');
+function inLobe(id,x,y){if(id==='routines')return pc.isPointInPath(CBL,x,y);if(id==='inbox')return pc.isPointInPath(STEM,x,y);return pc.isPointInPath(CER,x,y)&&pc.isPointInPath(LP[id],x,y)&&!pc.isPointInPath(CBL,x,y)}
+function spot(id){const m=id==='inbox'?8:16;for(let i=0;i<600;i++){const x=80+Math.random()*840,y=60+Math.random()*650;if([[0,0],[m,0],[-m,0],[0,m],[0,-m]].every(([dx,dy])=>inLobe(id,x+dx,y+dy)))return[x,y]}return LB[id].c.slice()}
+function place(n){if(!(n.x>0)||!inLobe(n.lobe,n.x,n.y)){[n.x,n.y]=spot(n.lobe)}}
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const AMB=[];{const r=rng(7);while(AMB.length<170){const x=100+r()*800,y=70+r()*620;if(pc.isPointInPath(CER,x,y)||pc.isPointInPath(CBL,x,y))AMB.push([x,y,r()*6])}}
+
+/* ---------- brain render ---------- */
+const cv=$('#brainCv'),ctx=cv.getContext('2d');let W=0,H=0,DPR=1,sc=1,ox=0,oy=0,layer=null;
+function sizeBrain(){const r=cv.getBoundingClientRect();if(!r.width)return;W=r.width;H=r.height;DPR=Math.min(2,devicePixelRatio||1);cv.width=W*DPR;cv.height=H*DPR;
+ sc=Math.min(W/1000,H/740)*.96;ox=(W-1000*sc)/2;oy=(H-720*sc)/2+6;paintLayer()}
+function paintLayer(){layer=document.createElement('canvas');layer.width=cv.width;layer.height=cv.height;const g=layer.getContext('2d');g.setTransform(DPR*sc,0,0,DPR*sc,DPR*ox,DPR*oy);
+ const dark=matchMedia('(prefers-color-scheme: dark)').matches&&document.documentElement.dataset.theme!=='light'||document.documentElement.dataset.theme==='dark';
+ g.fillStyle=dark?'rgba(0,0,0,.55)':'rgba(80,40,50,.18)';g.beginPath();g.ellipse(520,690,380,34,0,0,7);g.filter='blur(14px)';g.fill();g.filter='none';
+ const tissue=(path,c0,c1,c2,cx,cy,r)=>{const gr=g.createRadialGradient(cx,cy,10,cx,cy,r);gr.addColorStop(0,c0);gr.addColorStop(.6,c1);gr.addColorStop(1,c2);g.fillStyle=gr;g.fill(path)};
+ tissue(STEM,'#e48a9d','#c9637b','#8f3a52',620,560,170);
+ tissue(CBL,'#f29bb0','#d66d87','#9c3f5a',760,510,170);
+ g.save();g.clip(CBL);g.strokeStyle='rgba(110,25,50,.55)';g.lineWidth=2.4;for(let i=0;i<11;i++){g.beginPath();g.ellipse(780,470,40+i*13,14+i*9,-.05,.15,Math.PI-.15);g.stroke()}g.restore();
+ tissue(CER,'#ffc3cf','#ec8299','#a9445f',430,190,640);
+ g.save();g.clip(CER);
+ LOBES.slice(0,4).forEach(l=>{g.fillStyle=l.color;g.globalAlpha=.12;g.fill(LP[l.id])});g.globalAlpha=1;
+ const r=rng(42);for(let i=0;i<150;i++){let x=110+r()*780,y=70+r()*480;if(!pc.isPointInPath(CER,x,y))continue;let a=r()*6.28;const len=6+Math.floor(r()*10);const pts=[[x,y]];
+  for(let k=0;k<len;k++){a+=(r()-.5)*1.5;x+=Math.cos(a)*11;y+=Math.sin(a)*11;pts.push([x,y])}
+  const stroke=(c,w,dx,dy)=>{g.strokeStyle=c;g.lineWidth=w;g.lineCap='round';g.lineJoin='round';g.beginPath();pts.forEach(([px,py],k)=>k?g.lineTo(px+dx,py+dy):g.moveTo(px+dx,py+dy));g.stroke()};
+  stroke('rgba(255,225,232,.35)',2,-1.4,-1.4);stroke('rgba(120,28,55,.5)',3.2,0,0)}
+ g.strokeStyle='rgba(100,20,45,.75)';g.lineWidth=5;g.lineCap='round';
+ g.beginPath();g.moveTo(296,452);g.bezierCurveTo(380,420,470,380,600,340);g.bezierCurveTo(660,330,710,345,740,330);g.stroke();
+ g.beginPath();g.moveTo(512,76);g.bezierCurveTo(490,180,470,260,432,398);g.stroke();
+ g.lineWidth=3;g.beginPath();g.moveTo(770,130);g.bezierCurveTo(760,200,770,260,756,330);g.stroke();
+ g.strokeStyle='rgba(255,255,255,.07)';g.lineWidth=1;AMB.forEach((p,i)=>{let best=null,bd=1e9;AMB.forEach((q,j)=>{if(i===j)return;const d=(p[0]-q[0])**2+(p[1]-q[1])**2;if(d<bd&&d>100){bd=d;best=q}});if(best&&bd<90*90){g.beginPath();g.moveTo(p[0],p[1]);g.lineTo(best[0],best[1]);g.stroke()}});
+ const hl=g.createRadialGradient(360,150,20,360,150,420);hl.addColorStop(0,'rgba(255,255,255,.28)');hl.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=hl;g.fillRect(0,0,1000,720);
+ g.restore();
+ g.lineWidth=2.5;g.strokeStyle='rgba(110,25,50,.6)';g.stroke(CER);g.stroke(CBL)}
+const act=new Map();let pulses=[],hover=null,sel=null,focusLobe=null;
+function pulse(from,to,color,dur=900,done){const mx=(from[0]+to[0])/2,my=(from[1]+to[1])/2,dx=to[0]-from[0],dy=to[1]-from[1];pulses.push({from,to,c:[mx-dy*.18,my+dx*.18],t0:performance.now(),dur:RM?1:dur,color,done})}
+const bez=(p,t)=>{const a=p.from,c=p.c,b=p.to,u=1-t;return[u*u*a[0]+2*u*t*c[0]+t*t*b[0],u*u*a[1]+2*u*t*c[1]+t*t*b[1]]};
+function toBrain(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left-ox)/sc,(e.clientY-r.top-oy)/sc]}
+function nearest(x,y){let best=null,bd=(16/sc+6)**2;for(const n of S.neurons){const d=(n.x-x)**2+(n.y-y)**2;if(d<bd){bd=d;best=n}}return best}
+let lastSpont=0;
+function frame(t){requestAnimationFrame(frame);if($('#viewBrain').hidden||!layer)return;
+ ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);ctx.drawImage(layer,0,0);
+ ctx.setTransform(DPR*sc,0,0,DPR*sc,DPR*ox,DPR*oy);
+ for(const [id,v] of act){const nv=v*.985;nv<.02?act.delete(id):act.set(id,nv)}
+ if(!RM&&t-lastSpont>420&&links.length){lastSpont=t;const L=links[Math.floor(Math.random()*links.length)];const f=Math.random()<.5;pulse(f?[L.a.x,L.a.y]:[L.b.x,L.b.y],f?[L.b.x,L.b.y]:[L.a.x,L.a.y],'rgba(92,225,230,.9)',1100)}
+ ctx.globalCompositeOperation='lighter';
+ for(let i=0;i<AMB.length;i++){const p=AMB[i],f=.5+.5*Math.sin(t/700+p[2]*3);if(f>.93){ctx.fillStyle=`rgba(255,240,245,${(f-.93)*6})`;ctx.beginPath();ctx.arc(p[0],p[1],2.2,0,7);ctx.fill()}}
+ for(const L of links){const a=Math.max(act.get(L.a.id)||0,act.get(L.b.id)||0),dim=focusLobe&&L.a.lobe!==focusLobe&&L.b.lobe!==focusLobe;
+  ctx.strokeStyle=`rgba(92,225,230,${dim?.04:.10+L.w*.25+a*.6})`;ctx.lineWidth=(1+L.w*2+a*2)/sc*.9;const mx=(L.a.x+L.b.x)/2,my=(L.a.y+L.b.y)/2,dx=L.b.x-L.a.x,dy=L.b.y-L.a.y;
+  ctx.beginPath();ctx.moveTo(L.a.x,L.a.y);ctx.quadraticCurveTo(mx-dy*.18,my+dx*.18,L.b.x,L.b.y);ctx.stroke()}
+ const nowT=performance.now();pulses=pulses.filter(p=>{const k=Math.min(1,(nowT-p.t0)/p.dur);const [x,y]=bez(p,k);
+  const gr=ctx.createRadialGradient(x,y,0,x,y,12);gr.addColorStop(0,p.color);gr.addColorStop(1,'rgba(92,225,230,0)');ctx.fillStyle=gr;ctx.beginPath();ctx.arc(x,y,12,0,7);ctx.fill();
+  if(k>=1){p.done&&p.done();return false}return true});
+ for(const n of S.neurons){if(n.hidden)continue;const a=act.get(n.id)||0,deg=(adj.get(n.id)||[]).length,r=4+Math.min(6,deg)*.7,col=LB[n.lobe].color,dim=focusLobe&&n.lobe!==focusLobe;
+  ctx.globalAlpha=dim?.25:1;const R=r*(2.6+a*3+(RM?0:Math.sin(t/900+n.x)*.25));const gr=ctx.createRadialGradient(n.x,n.y,0,n.x,n.y,R);gr.addColorStop(0,col);gr.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle=gr;ctx.globalAlpha*=.55+a*.45;ctx.beginPath();ctx.arc(n.x,n.y,R,0,7);ctx.fill();ctx.globalAlpha=dim?.3:1;
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(n.x,n.y,r*.55+a*2,0,7);ctx.fill()}
+ ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
+ if(sel&&!sel.hidden){ctx.strokeStyle='#fff';ctx.lineWidth=2.5/sc;ctx.beginPath();ctx.arc(sel.x,sel.y,13+Math.sin(t/300)*2,0,7);ctx.stroke()}
+ ctx.setTransform(DPR,0,0,DPR,0,0);ctx.font='600 13px Sora, sans-serif';ctx.textBaseline='middle';
+ const pill=(txt,x,y,bg)=>{const w=ctx.measureText(txt).width+18;x=Math.max(4,Math.min(W-w-4,x-w/2));ctx.fillStyle=bg;ctx.beginPath();ctx.roundRect(x,y-13,w,26,13);ctx.fill();ctx.fillStyle='#fff';ctx.fillText(txt,x+9,y+1)};
+ if(W>420)LOBES.forEach(l=>{const c=S.neurons.filter(n=>n.lobe===l.id).length;pill(`${l.name} ${c}`,ox+l.c[0]*sc,oy+(l.id==='inbox'?705:l.c[1]-40)*sc,'rgba(30,12,22,.62)')});
+ if(hover)pill(hover.title.length>48?hover.title.slice(0,46)+'…':hover.title,ox+hover.x*sc,oy+hover.y*sc-26,'rgba(15,110,105,.95)')}
+cv.addEventListener('pointermove',e=>{const [x,y]=toBrain(e);hover=nearest(x,y);cv.style.cursor=hover?'pointer':'default'});
+cv.addEventListener('pointerleave',()=>hover=null);
+cv.addEventListener('click',e=>{const [x,y]=toBrain(e);const n=nearest(x,y);if(n){select(n);fire([n])}});
+
+/* ---------- brain actions ---------- */
+function fire(list){list.forEach((n,i)=>{act.set(n.id,1);setTimeout(()=>(adj.get(n.id)||[]).forEach(m=>pulse([n.x,n.y],[m.x,m.y],'rgba(160,255,250,1)',650,()=>act.set(m.id,Math.max(act.get(m.id)||0,.6)))),200+i*90)})}
+function addNeuron(text,lobe,body){text=text.trim();if(!text)return null;const lines=text.split('\n');let title=lines[0].slice(0,80);
+ const n={id:uid(),title,body:body??(lines.slice(1).join('\n').trim()||(lines[0].length>80?text:'')),lobe:lobe==='auto'?classify(text):lobe,created:now()};
+ [n.x,n.y]=spot(n.lobe);n.hidden=true;S.neurons.push(n);rebuild();save();
+ pulse([632,700],[628,560],'rgba(255,255,255,1)',500,()=>pulse([628,560],[n.x,n.y],LB[n.lobe].color,800,()=>{delete n.hidden;fire([n]);renderLegend();renderStats()}));
+ renderLegend();renderStats();return n}
+function moveNeuron(n,lobe){if(n.lobe===lobe)return;const from=[n.x,n.y];n.lobe=lobe;[n.x,n.y]=spot(lobe);n.hidden=true;pulse(from,[n.x,n.y],LB[lobe].color,1000,()=>{delete n.hidden;act.set(n.id,1)})}
+function select(n){sel=n;const c=$('#selCard');c.hidden=!n;if(!n)return;$('#selTitle').value=n.title;$('#selBody').value=n.body||'';$('#selLobe').value=n.lobe;
+ $('#selMeta').textContent=`${LB[n.lobe].part} · captured ${new Date(n.created).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})}`;
+ const nb=adj.get(n.id)||[];$('#selLinks').innerHTML=nb.length?nb.map(m=>`<button data-id="${esc(m.id)}">${esc(m.title.slice(0,40))}</button>`).join(''):'<span class="hint">No synapses yet — related notes connect automatically.</span>'}
+$('#selLinks').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const n=S.neurons.find(x=>x.id===b.dataset.id);if(n){select(n);fire([n])}});
+const editSel=()=>{if(!sel)return;sel.title=$('#selTitle').value.trim()||'Untitled';sel.body=$('#selBody').value;rebuild();save();renderStats()};
+$('#selTitle').addEventListener('change',editSel);$('#selBody').addEventListener('change',editSel);
+$('#selLobe').addEventListener('change',e=>{if(!sel)return;moveNeuron(sel,e.target.value);rebuild();save();select(sel);renderLegend()});
+$('#selClose').addEventListener('click',()=>select(null));
+$('#selDel').addEventListener('click',()=>{if(!sel)return;const n=sel,i=S.neurons.indexOf(n);S.neurons.splice(i,1);select(null);rebuild();save();renderAll();
+ toast(`Deleted “${n.title.slice(0,30)}”`,()=>{S.neurons.splice(i,0,n);rebuild();save();renderAll()})});
+$('#capLobe').innerHTML+=LOBES.map(l=>`<option value="${l.id}">${l.name} · ${l.part}</option>`).join('');
+$('#selLobe').innerHTML=LOBES.map(l=>`<option value="${l.id}">${l.name} · ${l.part}</option>`).join('');
+const capture=()=>{const n=addNeuron($('#capText').value,$('#capLobe').value);if(n){$('#capText').value='';toast(`Captured into ${LB[n.lobe].name}`)}};
+$('#capBtn').addEventListener('click',capture);
+$('#capText').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();capture()}});
+let qT=0;$('#q').addEventListener('input',()=>{clearTimeout(qT);qT=setTimeout(runSearch,180)});
+function runSearch(){const q=$('#q').value,r=recall(q,6);$('#answer').hidden=true;
+ $('#results').innerHTML=q.trim()?(r.length?r.map(n=>`<li><button data-id="${esc(n.id)}"><i style="background:${LB[n.lobe].color}"></i>${esc(n.title)}</button></li>`).join(''):'<li class="empty">Nothing fires for that yet.</li>'):'';fire(r)}
+$('#results').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const n=S.neurons.find(x=>x.id===b.dataset.id);if(n){select(n);fire([n])}});
+$('#askBtn').addEventListener('click',async()=>{const q=$('#q').value.trim();if(!q)return;const r=recall(q,8);fire(r);const out=$('#answer');out.hidden=false;out.textContent='Thinking…';
+ try{await ask(`You are the owner's Second Brain. Answer their question using only these notes; name the note titles you rely on. If the notes are not enough, say what is missing. Under 120 words, plain text.\n\nNotes:\n${r.map(n=>`- [${LB[n.lobe].name}] ${n.title}: ${(n.body||'').slice(0,400)}`).join('\n')||'(none matched)'}\n\nQuestion: ${q}`,{onText:({text})=>out.textContent=text})}
+ catch(e){out.textContent=e&&e.code==='rate_limited'?'Claude is busy — try again in a minute.':'Could not reach Claude. The matching neurons are lit up above.'}});
+$('#sleepBtn').addEventListener('click',async()=>{const inbox=S.neurons.filter(n=>n.lobe==='inbox');if(!inbox.length){toast('Inbox is already clear');return}
+ const b=$('#sleepBtn');b.disabled=true;b.textContent='Sleeping…';let plan=Object.fromEntries(inbox.map(n=>[n.id,classify(n.title+' '+n.body)]));
+ if(sample){try{const txt=await ask(`File each inbox note into one region of a second brain: projects (plans, goals, tasks with an outcome), areas (ongoing areas of life), memory (facts, notes, lessons, references), ideas (inspiration, what-ifs), routines (habits, recurring things). Reply with only JSON: an object mapping id to region.\n\n${inbox.map(n=>`${n.id}: ${n.title} — ${(n.body||'').slice(0,200)}`).join('\n')}`);
+  const o=JSON.parse(txt.slice(txt.indexOf('{'),txt.lastIndexOf('}')+1));for(const k in o)if(plan[k]&&LB[o[k]]&&o[k]!=='inbox')plan[k]=o[k]}catch(e){}}
+ let moved=0;inbox.forEach((n,i)=>setTimeout(()=>{if(plan[n.id]!=='inbox'){moveNeuron(n,plan[n.id]);moved++}},i*260));
+ setTimeout(()=>{rebuild();save();renderLegend();renderStats();b.disabled=false;b.textContent='Run a sleep cycle';toast(`Filed ${moved} of ${inbox.length}${moved<inbox.length?' — the rest need you':''}`)},inbox.length*260+300)});
+$('#copyBtn').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(JSON.stringify({v:1,neurons:S.neurons,agents:S.agents},null,1));toast('Brain copied to clipboard')}catch(e){$('#impText').value=JSON.stringify({v:1,neurons:S.neurons,agents:S.agents});toast('Copy blocked — the JSON is in the box below')}});
+$('#impBtn').addEventListener('click',()=>{try{const o=JSON.parse($('#impText').value);if(!Array.isArray(o.neurons))throw 0;const old=JSON.stringify(S);
+ S.neurons=o.neurons.filter(n=>n&&n.title).map(n=>({id:String(n.id||uid()),title:String(n.title),body:String(n.body||''),lobe:LB[n.lobe]?n.lobe:'inbox',created:+n.created||now(),x:+n.x,y:+n.y}));
+ if(Array.isArray(o.agents)&&o.agents.length)S.agents=o.agents;S.neurons.forEach(place);rebuild();save();renderAll();$('#impText').value='';toast('Brain restored',()=>{S=JSON.parse(old);rebuild();save();renderAll()})}catch(e){toast('That is not a brain backup')}});
+function renderLegend(){$('#legend').innerHTML=LOBES.map(l=>`<button class="lg${focusLobe===l.id?' on':''}" data-l="${l.id}"><i style="background:${l.color}"></i><div><b>${l.name}</b><span>${l.part} · ${l.fn}</span></div><em>${S.neurons.filter(n=>n.lobe===l.id).length}</em></button>`).join('')}
+$('#legend').addEventListener('click',e=>{const b=e.target.closest('.lg');if(!b)return;focusLobe=focusLobe===b.dataset.l?null:b.dataset.l;renderLegend()});
+function renderStats(){$('#stats').textContent=`${S.neurons.length} neurons · ${links.length} synapses${S.sampleNote?' · starter notes are samples':''}`}
+
+/* ---------- room ---------- */
+{const st=rng(3);$('#stars').innerHTML=Array.from({length:26},()=>`<circle cx="${(306+st()*208).toFixed(1)}" cy="${(142+st()*110).toFixed(1)}" r="${(st()*1.3+.3).toFixed(2)}" opacity="${(.4+st()*.6).toFixed(2)}"/>`).join('');
+ let pl='';for(let x=220;x<=980;x+=38){const bx=600+(x-600)*(760-260)/(430-260);pl+=`<line x1="${x}" y1="430" x2="${bx.toFixed(1)}" y2="760"/>`}
+ [455,490,535,595,670].forEach(y=>{const k=(y-260)/(430-260);pl+=`<line x1="${(600-380*k).toFixed(1)}" y1="${y}" x2="${(600+380*k).toFixed(1)}" y2="${y}" opacity=".5"/>`});$('#planks').innerHTML=pl;
+ const wy=(x1,y1,x2)=>y1+(260-y1)*(x2-x1)/(600-x1);const X0=40,X1=176;let sh=`<polygon points="${X0},${wy(0,150,X0)} ${X1},${wy(0,150,X1)} ${X1},${wy(0,650,X1)} ${X0},${wy(0,650,X0)}" fill="#2a1c14"/>`;
+ const sr=rng(11),cols=['#7d2a40','#1d5c5f','#d9a35c','#3b4f7a','#8a5532','#c9637b','#2f6b4a','#e9d8b4'];
+ [170,280,390,500,610].forEach((y0,si)=>{let x=X0+6;while(x<X1-8){const w=6+sr()*7,h=56+sr()*30;const b0=wy(0,y0+100,x),b1=wy(0,y0+100,x+w),t0=b0-h*(1-(x-X0)/600),t1=b1-h*(1-(x+w-X0)/600);
+   if(si<4||sr()<.6)sh+=`<polygon points="${x.toFixed(1)},${t0.toFixed(1)} ${(x+w).toFixed(1)},${t1.toFixed(1)} ${(x+w).toFixed(1)},${b1.toFixed(1)} ${x.toFixed(1)},${b0.toFixed(1)}" fill="${cols[Math.floor(sr()*cols.length)]}"/>`;x+=w+1+(sr()<.12?14:0)}
+  sh+=`<polygon points="${X0},${wy(0,y0+100,X0)} ${X1},${wy(0,y0+100,X1)} ${X1},${wy(0,y0+108,X1)} ${X0},${wy(0,y0+108,X0)}" fill="#6b4529"/>`});$('#shelf').innerHTML=sh;}
+function tick(){const d=new Date(),m=d.getMinutes(),h=d.getHours()%12+m/60;$('#mh').setAttribute('transform',`rotate(${m*6})`);$('#hh').setAttribute('transform',`rotate(${h*30})`)}tick();setInterval(tick,30000);
+const HEADS={round:'<circle cx="0" cy="-112" r="40" fill="#ece8f0"/>',
+ square:'<rect x="-42" y="-152" width="84" height="80" rx="18" fill="#ece8f0"/>',
+ dome:'<path d="M-42 -80 L-42 -112 A42 42 0 0 1 42 -112 L42 -80Z" fill="#ece8f0"/><line x1="0" y1="-154" x2="0" y2="-172" stroke="#999" stroke-width="3"/><circle cx="0" cy="-176" r="6" fill="C"/>',
+ hex:'<polygon points="0,-156 40,-134 40,-90 0,-68 -40,-90 -40,-134" fill="#ece8f0"/>',
+ visor:'<ellipse cx="0" cy="-112" rx="46" ry="38" fill="#ece8f0"/><circle cx="-48" cy="-112" r="9" fill="C"/><circle cx="48" cy="-112" r="9" fill="C"/>'};
+let seats=[];
+function layout(){const ag=S.agents.filter(a=>a.seated),n=ag.length;seats=ag.map((a,i)=>{const th=(n===1?270:205+130*i/(n-1))*Math.PI/180,x=600+292*Math.cos(th),y=520+100*Math.sin(th)+26,s=1.05+(y-446)/58*.12;
+ const dx=(x-600)/302,yE=522-97*Math.sqrt(Math.max(0,1-dx*dx));return{a,x,y,s,yE}})}
+function renderRoom(){layout();
+ $('#agBack').innerHTML=seats.map(({a,x,y,s})=>{const c=esc(a.color);return`<g class="agent" id="ag-${esc(a.id)}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s.toFixed(3)})">
+  <ellipse class="aura" cx="0" cy="-90" rx="70" ry="90" fill="${c}" filter="url(#soft)"/>
+  <rect x="-52" y="-168" width="104" height="150" rx="24" fill="#2b1d17"/><rect x="-45" y="-161" width="90" height="136" rx="19" fill="#5a3d2e"/>
+  <path d="M-48 10 C-48 -46 -36 -72 0 -72 C36 -72 48 -46 48 10Z" fill="${c}"/><path d="M20 -68 C40 -60 48 -40 48 10 L30 10 C32 -30 30 -52 20 -68Z" fill="#000" opacity=".18"/>
+  <rect x="-7" y="-84" width="14" height="14" fill="#2b2b33"/>
+  <g class="head">${HEADS[a.shape]||HEADS.round}`.replace(/fill="C"/g,`fill="${c}"`)+`<rect x="-29" y="-130" width="58" height="36" rx="11" fill="#17131c"/>
+   <g class="eyes" style="animation-delay:${(Math.random()*4).toFixed(2)}s"><ellipse cx="-12" cy="-115" rx="5" ry="6" fill="${c}"/><ellipse cx="12" cy="-115" rx="5" ry="6" fill="${c}"/></g>
+   <rect class="mouth" x="-9" y="-103" width="18" height="3" rx="1.5" fill="${c}"/></g>
+  <g class="dots" fill="#fffaf2"><circle cx="-14" cy="-190" r="5"/><circle cx="0" cy="-190" r="5"/><circle cx="14" cy="-190" r="5"/></g></g>`}).join('');
+ $('#agFront').innerHTML=seats.map(({a,x,s,yE})=>{const c=esc(a.color),hx=26*s;return`<ellipse cx="${(x-hx).toFixed(1)}" cy="${(yE+12).toFixed(1)}" rx="${(11*s).toFixed(1)}" ry="${(6*s).toFixed(1)}" fill="${c}"/><ellipse cx="${(x+hx).toFixed(1)}" cy="${(yE+12).toFixed(1)}" rx="${(11*s).toFixed(1)}" ry="${(6*s).toFixed(1)}" fill="${c}"/>
+  <g transform="translate(${x.toFixed(1)} ${(yE+36).toFixed(1)})"><rect x="-38" y="-11" width="76" height="22" rx="4" fill="#f3efe6"/><rect x="-38" y="9" width="76" height="4" rx="2" fill="#a68a6a"/><text y="5" text-anchor="middle" font-family="Sora,sans-serif" font-size="12" font-weight="600" fill="#2a2024">${esc(a.name.slice(0,10))}</text></g>`}).join('');
+ setAgenda();renderLog()}
+function setAgenda(r){const t=S.meeting.topic||'No meeting yet. Write a topic and convene the team.';const words=t.split(/\s+/),lines=[];let cur='';
+ for(const w of words){if((cur+' '+w).trim().length>28){lines.push(cur);cur=w}else cur=(cur+' '+w).trim();if(lines.length===4)break}if(lines.length<4&&cur)lines.push(cur);
+ if(lines.length===4&&words.join(' ').length>lines.join(' ').length)lines[3]=lines[3].slice(0,25)+'…';
+ const el=$('#agenda');el.textContent='';lines.forEach((l,i)=>{const ts=document.createElementNS('http://www.w3.org/2000/svg','tspan');ts.setAttribute('x','668');ts.setAttribute('dy',i?'22':'0');ts.textContent=l;el.appendChild(ts)});
+ $('#roundTxt').textContent=r||''}
+const bubble=$('#bubble');
+function showBubble(a,text){const s=seats.find(q=>q.a.id===a.id);if(!s)return;bubble.classList.remove('off');$('#bubName').textContent=`${a.name} · ${a.role}`;$('#bubText').textContent=text.length>230?text.slice(0,228)+'…':text;
+ const left=s.x/1200*100,top=(s.y-196*s.s)/760*100;bubble.style.left=Math.max(18,Math.min(82,left))+'%';bubble.style.top=Math.max(22,top)+'%'}
+const agEl=a=>document.getElementById('ag-'+a.id);
+function renderLog(){const L=S.meeting.lines;const byId=Object.fromEntries(S.agents.map(a=>[a.id,a]));
+ $('#log').innerHTML=L.length?L.map(l=>{if(l.who==='system')return`<li><i style="background:transparent"></i><span class="sys">${esc(l.text)}</span></li>`;
+  const a=l.who==='you'?{name:'You',role:'Owner',color:'var(--ink)'}:(byId[l.who]||{name:l.name||'Agent',role:'',color:'#999'});
+  return`<li><i style="background:${esc(a.color)}"></i><div><b>${esc(a.name)}</b><small>${esc(a.role)}</small><div>${esc(l.text)}</div>${l.rec&&l.rec.length?`<div class="rec">Recalled: ${esc(l.rec.join(' · '))}</div>`:''}</div></li>`}).join(''):'<li class="empty">The room is quiet. Convene a meeting or speak to the room.</li>';
+ const lg=$('#log');lg.scrollTop=lg.scrollHeight}
+function roleKey(r){r=r.toLowerCase();return/strat|plan|lead/.test(r)?'strat':/build|dev|engineer|maker|produc/.test(r)?'build':/archiv|memory|record|librar|secret/.test(r)?'arch':/creat|muse|design|art|idea/.test(r)?'crea':/critic|risk|qa|review|sentinel|skeptic/.test(r)?'crit':'gen'}
+const pick=(arr,i)=>arr[i%arr.length];
+function offline(a,topic,mem,prev,turn,owner){const m=mem[0]?.title,t=topic.length>70?topic.slice(0,68)+'…':topic,P=prev?prev+', ':'';
+ if(owner)return pick([`Heard you. ${m?`That ties into “${m}”, so `:''}I’ll fold it into my part of the plan.`,`Good steer. From the ${a.role.toLowerCase()} side, that changes what we do first.`],turn);
+ const T={strat:[`Let’s anchor “${t}” to one outcome we can see within 30 days.${m?` “${m}” tells me where the leverage is.`:''}`,`${P}agreed — and the real question is what we stop doing to make room for this.`,`Priority call: foundation first, then one visible win the owner can feel this week.`],
+  build:[`I can turn this into three steps: define the smallest working version, build it this week, review it Sunday.`,`${m?`I’d reuse what’s already in “${m}” instead of starting from zero.`:'I’ll draft a checklist so nothing depends on memory alone.'}`,`${P}I’ll own the first draft and bring it back to this table for approval.`],
+  arch:[m?`For the record, this connects to “${m}”${mem[1]?` and “${mem[1].title}”`:''}. I’ve linked them.`:`Nothing is filed on this yet, so I’ll open a fresh note for it.`,`Logging it: scope is still open and the owner approves before anything ships.`,`${P}I’ll capture that as a decision once we agree.`],
+  crea:[`What if “${t}” felt like a ritual instead of a chore?`,`${P}love that — let’s give it a name and a look so it’s fun to come back to.${m?` “${m}” could be the spark.`:''}`,`Wild card: show the progress visually, so every win lights something up.`],
+  crit:[`Risk check: if this depends on willpower alone it will stall by week two.`,`${P}one gap — who checks it’s working, and when? Let’s set a review date.`,`${m?`“${m}” suggests we’ve tried something close before; let’s learn from it.`:'Let’s keep the first version small enough to fail cheaply.'}`],
+  gen:[`My view on “${t}”: start small and learn fast.`,`${P}I’d add one concrete next step with a date.`]};return pick(T[roleKey(a.role)],turn)}
+let running=0,rot=0;const ag5=()=>S.agents.filter(a=>a.seated).length;
+async function speak(a,{topic,summary=false,owner=false,turn=0,round=''}={}){const el=agEl(a);if(!el)return;const last=S.meeting.lines.filter(l=>l.who!=='system').slice(-1)[0];
+ const mem=recall(topic+' '+(last?last.text:''),4);el.classList.add('thinking');const h=$('#holo');if(mem.length){h.classList.add('recall');fire(mem)}
+ const byId=Object.fromEntries(S.agents.map(x=>[x.id,x]));const hist=S.meeting.lines.slice(-14).map(l=>l.who==='system'?`(${l.text})`:`${l.who==='you'?'Owner':(byId[l.who]?.name||'Agent')}: ${l.text}`).join('\n');
+ let text='';const team=S.agents.filter(x=>x.seated&&x.id!==a.id).map(x=>`${x.name} (${x.role})`).join(', ');
+ const prompt=`You are ${a.name}, the ${a.role} on a small team of AI agents meeting around a round table inside the owner's Second Brain. Personality: ${a.style}\nColleagues present: ${team||'none'}. The owner sits in the front seat and has final say.\nMeeting topic: ${topic}\n\nNotes recalled from the owner's Second Brain (mention a title only if you use it):\n${mem.map(n=>`- [${LB[n.lobe].name}] ${n.title}: ${(n.body||'').slice(0,240)}`).join('\n')||'(nothing relevant filed yet)'}\n\nConversation so far:\n${hist||'(you speak first)'}\n\n`+
+  (summary?`Write the meeting minutes as ${a.name}: one summary sentence, then "Decisions:" with hyphen bullets, then "Next actions:" with hyphen bullets naming who owns each. Under 110 words, plain text.`:
+  `Say your next turn aloud: 1 to 3 short sentences, first person, plain text, no name prefix or markdown. ${owner?'Answer the owner directly.':'Build on what was just said, add something only your role would add, and address a colleague by name when it helps.'}`);
+ try{if(sample){await new Promise(r=>setTimeout(r,250));el.classList.remove('thinking');el.classList.add('speaking');showBubble(a,'…');
+   text=await ask(prompt,{onText:({text:tx})=>showBubble(a,tx)})}else throw{code:'offline'}}
+ catch(e){if(e&&e.code&&e.code!=='offline'&&e.code!=='not_granted')toast(e.code==='rate_limited'?'Claude is busy — this turn is simulated':'Claude didn’t answer — this turn is simulated');
+  await new Promise(r=>setTimeout(r,RM?200:700+Math.random()*600));el.classList.remove('thinking');el.classList.add('speaking');
+  text=summary?`The team discussed “${topic}”.\nPoints raised:\n${S.meeting.lines.filter(l=>l.who!=='system'&&l.who!=='you'&&byId[l.who]).slice(-ag5()).map(l=>`- ${byId[l.who].name}: ${l.text.length>90?l.text.slice(0,88)+'…':l.text}`).join('\n')}\nNext actions:\n- Owner reviews and approves the plan.\n- ${a.name} files these minutes in Memory.`:offline(a,topic,mem,last&&last.who!=='you'?(byId[last.who]?.name):'',turn,owner);
+  if(RM)showBubble(a,text);else for(let i=0;i<=text.length;i+=2){showBubble(a,text.slice(0,i));await new Promise(r=>setTimeout(r,16))}}
+ text=(text||'').trim()||'…';showBubble(a,text);S.meeting.lines.push({who:a.id,text,t:now(),rec:mem.map(n=>n.title).slice(0,3),sum:summary||undefined});S.meeting.lines=S.meeting.lines.slice(-80);save();renderLog();
+ await new Promise(r=>setTimeout(r,RM?300:Math.min(2600,900+text.length*18)));el.classList.remove('speaking');h.classList.remove('recall')}
+async function convene(){const topic=$('#topic').value.trim();if(!topic){$('#topic').focus();return}const R=+$('#rounds').value;const ag=S.agents.filter(a=>a.seated);if(!ag.length){toast('Seat at least one agent first');return}
+ const my=++running;S.meeting.topic=topic;S.meeting.lines.push({who:'system',text:`Meeting convened: ${topic}`,t:now()});save();setAgenda();renderLog();$('#convene').hidden=true;$('#stop').hidden=false;
+ let turn=0;for(let r=1;r<=R;r++){for(const a of ag){if(running!==my)return;setAgenda(`Round ${r} of ${R} · ${a.name} speaking`);await speak(a,{topic,turn:turn++})}}
+ if(running!==my)return;const chair=ag.find(a=>roleKey(a.role)==='arch')||ag[0];setAgenda(`Minutes · ${chair.name}`);await speak(chair,{topic,summary:true});
+ if(running===my){S.meeting.lines.push({who:'system',text:'Meeting adjourned. Save the minutes to file them in Memory.',t:now()});save();renderLog();endRun()}}
+function endRun(){running++;$('#convene').hidden=false;$('#stop').hidden=true;setAgenda('');document.querySelectorAll('.agent').forEach(e=>e.classList.remove('speaking','thinking'));setTimeout(()=>bubble.classList.add('off'),4000)}
+$('#convene').addEventListener('click',convene);
+$('#stop').addEventListener('click',()=>{S.meeting.lines.push({who:'system',text:'Meeting stopped by the owner.',t:now()});save();renderLog();endRun()});
+async function say(){const v=$('#say').value.trim();if(!v)return;$('#say').value='';S.meeting.lines.push({who:'you',text:v,t:now()});save();renderLog();
+ const ag=S.agents.filter(a=>a.seated);if(!ag.length||!$('#stop').hidden)return;
+ const named=ag.find(a=>v.toLowerCase().includes(a.name.toLowerCase()));const a=named||ag[rot++%ag.length];await speak(a,{topic:S.meeting.topic||v,owner:true,turn:rot})}
+$('#sayBtn').addEventListener('click',say);$('#say').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();say()}});
+$('#minutesBtn').addEventListener('click',()=>{const L=S.meeting.lines.filter(l=>l.who!=='system');if(!L.length){toast('Nothing to save yet');return}
+ const byId=Object.fromEntries(S.agents.map(a=>[a.id,a]));const sum=[...L].reverse().find(l=>l.sum);
+ const body=(sum?sum.text+'\n\n':'')+'Transcript:\n'+L.map(l=>`${l.who==='you'?'You':(byId[l.who]?.name||'Agent')}: ${l.text}`).join('\n');
+ addNeuron(`Meeting: ${S.meeting.topic||'open discussion'}`,'memory',body);toast('Minutes filed in Memory — see the Brain')});
+$('#clearBtn').addEventListener('click',()=>{const old=S.meeting;S.meeting={topic:'',lines:[]};save();setAgenda();renderLog();bubble.classList.add('off');toast('Transcript cleared',()=>{S.meeting=old;save();setAgenda();renderLog()})});
+/* team editor */
+let draft=[];
+function renderTeam(){$('#teamList').innerHTML=draft.map((a,i)=>`<div class="ag-ed" data-i="${i}"><input type="color" value="${esc(a.color)}" data-k="color" aria-label="Colour"><input value="${esc(a.name)}" data-k="name" aria-label="Name"><input value="${esc(a.role)}" data-k="role" aria-label="Role">
+ <div class="row"><label class="sw"><input type="checkbox" data-k="seated" ${a.seated?'checked':''}>Seated</label><button data-del="${i}" aria-label="Remove ${esc(a.name)}">Remove</button></div><textarea data-k="style" aria-label="Personality">${esc(a.style)}</textarea></div>`).join('');$('#addAg').disabled=draft.length>=6}
+$('#teamBtn').addEventListener('click',()=>{draft=JSON.parse(JSON.stringify(S.agents));renderTeam();$('#teamModal').hidden=false});
+$('#teamList').addEventListener('input',e=>{const row=e.target.closest('.ag-ed'),k=e.target.dataset.k;if(!row||!k)return;draft[+row.dataset.i][k]=e.target.type==='checkbox'?e.target.checked:e.target.value});
+$('#teamList').addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(d){draft.splice(+d.dataset.del,1);renderTeam()}});
+$('#addAg').addEventListener('click',()=>{const shapes=Object.keys(HEADS);draft.push({id:uid(),name:'Nova',role:'Researcher',style:'Curious and thorough. Finds facts and sources.',color:'#5ce1e6',shape:shapes[draft.length%shapes.length],seated:true});renderTeam()});
+$('#teamCancel').addEventListener('click',()=>$('#teamModal').hidden=true);
+$('#teamSave').addEventListener('click',()=>{S.agents=draft.filter(a=>a.name.trim()).map(a=>({...a,name:a.name.trim().slice(0,24),role:(a.role||'Agent').trim().slice(0,30),color:/^#[0-9a-f]{6}$/i.test(a.color)?a.color:'#999999'}));save();$('#teamModal').hidden=true;renderRoom()});
+$('#teamModal').addEventListener('keydown',e=>{if(e.key==='Escape')$('#teamModal').hidden=true});
+
+/* ---------- shell ---------- */
+let toastT=0,undoFn=null;
+function toast(msg,undo){$('#toastTxt').textContent=msg;undoFn=undo||null;$('#toastBtn').hidden=!undo;$('#toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('#toast').hidden=true,undo?6000:2600)}
+$('#toastBtn').addEventListener('click',()=>{undoFn&&undoFn();$('#toast').hidden=true});
+function route(){const room=location.hash==='#room';$('#viewBrain').hidden=room;$('#viewRoom').hidden=!room;$('#navBrain').toggleAttribute('aria-current',!room);$('#navRoom').toggleAttribute('aria-current',room);
+ $('#navBrain').setAttribute('aria-current',room?'false':'page');$('#navRoom').setAttribute('aria-current',room?'page':'false');if(!room)requestAnimationFrame(sizeBrain)}
+addEventListener('hashchange',route);
+function renderAll(){S.neurons.forEach(place);renderLegend();renderStats();renderRoom();if(sel&&!S.neurons.includes(sel))select(null)}
+const ro=new ResizeObserver(()=>{if(!$('#viewBrain').hidden)sizeBrain()});ro.observe(cv);
+new MutationObserver(()=>paintLayer()).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+rebuild();renderAll();route();requestAnimationFrame(frame);
+if(S.meeting.topic)$('#topic').value=S.meeting.topic;
+connectSample();connectDb();
+}
+</script>
+</body>
+</html>
