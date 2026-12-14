@@ -1,0 +1,29 @@
+{
+  "name": "ai-group-chat",
+  "version": "0.1.0",
+  "description": "A group-chat pane where Claude Code, Codex and Gemini talk back and forth while you code, through their own CLIs and your own logins.",
+  "author": {
+    "name": "authorcovenantofthenine"
+  },
+  "types": "./types/index.d.ts",
+  "userConfig": {
+    "codexCommand": {
+      "type": "string",
+      "title": "Codex command",
+      "description": "The Codex CLI to run (signed in with your ChatGPT plan via `codex login`).",
+      "default": "codex"
+    },
+    "geminiCommand": {
+      "type": "string",
+      "title": "Gemini command",
+      "description": "The Gemini CLI to run (signed in with your Google account).",
+      "default": "gemini"
+    },
+    "timeoutSeconds": {
+      "type": "number",
+      "title": "Reply timeout (seconds)",
+      "description": "How long each model may take to answer, at most 600.",
+      "default": 180
+    }
+  }
+}

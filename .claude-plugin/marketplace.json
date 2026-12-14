@@ -1,0 +1,5 @@
+{
+  "name": "covenant-mods",
+  "owner": { "name": "authorcovenantofthenine" },
+  "plugins": [{ "name": "ai-group-chat", "source": "./ai-group-chat" }]
+}
