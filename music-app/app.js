@@ -131,7 +131,7 @@ const navRow = (type, key, thumb, t1, t2) => `<button class="row" data-act="open
 function emptyState() {
   return `<div class="empty">${art(null, 'md', 'C')}<h2>Your crate is empty</h2>
   <p>Add songs from your phone or computer. They're saved on this device, so they play offline.</p>
-  <button class="btn primary" data-act="add">${I.plus} Add Music</button></div>`;
+  <button class="btn primary" data-act="add">${I.plus} Add Music</button><br><button class="btn" data-act="demo">${I.play} Try Demo Songs</button></div>`;
 }
 
 function viewLibrary() {
@@ -768,6 +768,54 @@ addEventListener('dragleave', () => { if (--dragDepth <= 0) { dragDepth = 0; $('
 addEventListener('dragover', (e) => e.preventDefault());
 addEventListener('drop', (e) => { e.preventDefault(); dragDepth = 0; $('#drop').hidden = true; if (e.dataTransfer.files.length) importFiles(e.dataTransfer.files); });
 
+/* ---------- demo songs (generated tunes, so the app can be tried right away) ---------- */
+function wavFromSamples(ch, rate) {
+  const n = ch.length, buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
+  const w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+  w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, n * 2, true);
+  for (let i = 0; i < n; i++) v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, ch[i])) * 0x7fff, true);
+  return buf;
+}
+function demoArt(h1, h2, label) {
+  const c = document.createElement('canvas'); c.width = c.height = 300;
+  const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 300, 300);
+  gr.addColorStop(0, `hsl(${h1} 70% 55%)`); gr.addColorStop(1, `hsl(${h2} 60% 22%)`);
+  g.fillStyle = gr; g.fillRect(0, 0, 300, 300);
+  g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.arc(150, 150, 90, 0, 7); g.fill();
+  g.fillStyle = 'rgba(255,255,255,.9)'; g.font = 'bold 34px system-ui, sans-serif'; g.textAlign = 'center'; g.fillText(label, 150, 162);
+  return new Promise((r) => c.toBlob((b) => b.arrayBuffer().then(r), 'image/png'));
+}
+async function loadDemo() {
+  const rate = 22050;
+  const songs = [
+    { title: 'Velvet Hours', artist: 'Demo Band', album: 'Night Drive', genre: 'R&B', track: 1, notes: [57, 60, 64, 67, 64, 60], bpm: 84, h: [330, 270] },
+    { title: 'Corner Light', artist: 'Demo Band', album: 'Night Drive', genre: 'R&B', track: 2, notes: [55, 59, 62, 66, 62, 59], bpm: 90, h: [330, 270] },
+    { title: 'Block Party', artist: 'Sample Crew', album: 'Summer Tapes', genre: 'Hip-Hop', track: 1, notes: [48, 48, 51, 53, 51, 46], bpm: 96, h: [30, 350] },
+    { title: 'Quiet Lake', artist: 'Test Trio', album: 'Still Water', genre: 'Jazz', track: 1, notes: [62, 65, 69, 72, 69, 67], bpm: 70, h: [190, 230] },
+  ];
+  progress('Making demo songs…');
+  const arts = {};
+  for (const sg of songs) {
+    const beat = 60 / sg.bpm, len = Math.floor(rate * beat * 16), out = new Float32Array(len);
+    for (let b = 0; b < 16; b++) {
+      const f = 440 * 2 ** ((sg.notes[b % sg.notes.length] - 69) / 12), s0 = Math.floor(b * beat * rate), dur = Math.floor(beat * rate);
+      for (let i = 0; i < dur && s0 + i < len; i++) {
+        const t = i / rate, env = Math.exp(-3 * t / beat);
+        out[s0 + i] += 0.25 * env * (Math.sin(2 * Math.PI * f * t) + 0.3 * Math.sin(4 * Math.PI * f * t));
+        if (b % 2 === 0) out[s0 + i] += 0.35 * Math.exp(-30 * t) * Math.sin(2 * Math.PI * 55 * t); // kick
+      }
+    }
+    arts[sg.album] = arts[sg.album] || { buf: await demoArt(sg.h[0], sg.h[1], sg.album.split(' ')[0]) };
+    const buf = wavFromSamples(out, rate);
+    const t = { id: uid(), title: sg.title, artist: sg.artist, album: sg.album, albumArtist: '', genre: sg.genre, track: sg.track, disc: 0, year: '2026',
+      artBuf: arts[sg.album].buf, artType: 'image/png', duration: len / rate, srcName: 'demo-' + sg.title, size: buf.byteLength, type: 'audio/wav', added: Date.now() };
+    try { await db.addTrack(t, { buf, type: 'audio/wav' }); } catch (e) { console.warn(e); }
+    S.tracks.set(t.id, t);
+  }
+  progress(null); render(); toast('Added 4 demo songs. Tap one to play.');
+}
+
 /* ---------- settings ---------- */
 async function settings() {
   let used = 0, quota = 0, persisted = false;
@@ -824,6 +872,7 @@ document.addEventListener('click', (e) => {
     case 'playall': playList(S.listIds, 0); if (S.shuffle) setShuffle(false); break;
     case 'shuffleall': playList(S.listIds, 0, true); break;
     case 'add': addMenu(); break;
+    case 'demo': loadDemo(); break;
     case 'settings': settings(); break;
     case 'newpl': newPlaylist(); break;
     case 'plmenu': playlistMenu(d.key); break;
@@ -904,9 +953,11 @@ async function init() {
   render();
   updateNowPlaying();
 
-  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-    navigator.serviceWorker.register('sw.js').catch((e) => console.warn('SW failed', e));
-  }
+  try {
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('sw.js').catch((e) => console.warn('SW failed', e));
+    }
+  } catch { /* not allowed here (e.g. embedded preview) */ }
 }
 init();
 
