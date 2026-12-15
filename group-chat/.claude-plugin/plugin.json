@@ -1,0 +1,7 @@
+{
+  "name": "group-chat",
+  "version": "0.1.0",
+  "description": "Group chat between you, Claude Code, Codex (ChatGPT subscription) and Gemini (Google subscription) while you code.",
+  "types": "./types/index.d.ts",
+  "license": "MIT"
+}
