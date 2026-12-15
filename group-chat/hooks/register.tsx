@@ -260,10 +260,7 @@ export const register: Register = on => {
     await post($, 'claude', message)
     const rows = await askPeers($, parsePeers(input.peers))
 
-    return {
-      result: { replies: rows },
-      content: [{ type: 'text', text: asBlock(rows) }],
-    }
+    return { result: asBlock(rows) }
   })
 
   // Claude's answer to a /group round joins the chat.
